@@ -1,0 +1,50 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+android {
+    namespace 'com.jw.driveon'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.jw.driveon'
+        minSdk 24
+        targetSdk 36
+        versionCode 5
+        versionName '0.4.1'
+        // 원격 설정 (긴급 끄기 스위치). 출시 전 실제 주소로 바꿀 것
+        buildConfigField 'String', 'CONFIG_URL', '"https://raw.githubusercontent.com/KimJW82/driveon-config/main/driveon.json"'
+        // AdMob 실제 ID (수석님 계정, 앱 '드라이브온' 2026-11-15 생성) — 출시(release) 빌드에만 쓰임
+        manifestPlaceholders = [admobAppId: 'ca-app-pub-2642063924524064~6514053328']
+        buildConfigField 'String', 'AD_BANNER', '"ca-app-pub-2642063924524064/8019861639"'     // driveon_banner_idle
+        buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-2642063924524064/2055933560"'   // driveon_reward_7days
+    }
+    buildTypes {
+        debug {
+            // 시험용: PC에서 adb reverse로 띄운 설정 파일
+            buildConfigField 'String', 'CONFIG_URL', '"http://127.0.0.1:18765/driveon.json"'
+            // 시험 폰에서 실제 광고를 누르면 계정 정지 위험 → debug는 구글 공식 테스트 ID
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
+            buildConfigField 'String', 'AD_BANNER', '"ca-app-pub-3940256099942544/9214589741"'
+            buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-3940256099942544/5224354917"'
+        }
+    }
+    buildFeatures { compose true; buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+}
+
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2025.06.00')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.11.0'
+    implementation 'androidx.core:core-ktx:1.17.0'
+    implementation 'androidx.core:core-splashscreen:1.2.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.9.1'
+    implementation 'com.android.billingclient:billing-ktx:8.0.0'
+    implementation 'com.google.android.gms:play-services-ads:24.4.0'
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">드라이브온</string>
+    <string name="acc_desc">차에서 내리면 드라이브온이 켰던 앱(네비 등)을 닫기 위해 최근 앱 화면에서 해당 앱 카드를 닫고, 원하면 화면을 꺼요. 화면 내용이나 개인정보는 수집·저장·전송하지 않아요.</string>
+</resources>

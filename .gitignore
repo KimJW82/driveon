@@ -1,0 +1,18 @@
+# 빌드 산출물
+build/
+app/build/
+.gradle/
+.kotlin/
+out/
+*.apk
+*.aab
+# 로컬·비밀
+local.properties
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+.env*
+.idea/
+*.iml
+captures/

@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>드라이브온 UI 기획 v2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* ---------- 디자인 토큰 ---------- */
+  :root {
+    --font: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --board-bg: #E9EBE6; --board-ink: #1B1E21; --board-muted: #5F666E;
+  }
+  .phone {
+    --bg: #F4F5F1; --surface: #FFFFFF; --surface-2: #EEF0EB; --ink: #14171A; --muted: #5C646D; --line: #E2E5DF;
+    --go: #0B8F5F; --go-soft: #DDF3E9; --go-ink: #06573A;
+    --wait: #B86E00; --wait-soft: #FFF0D6;
+    --stop: #C8372D; --stop-soft: #FDE5E2;
+    --on-accent: #FFFFFF;
+  }
+  .phone.dark {
+    --bg: #0D0F11; --surface: #171A1D; --surface-2: #1F2327; --ink: #F1F3F0; --muted: #9AA3AC; --line: #2A2F34;
+    --go: #2BC88A; --go-soft: #123326; --go-ink: #8FE7C2;
+    --wait: #F0A93A; --wait-soft: #3A2A0F;
+    --stop: #FF6B5E; --stop-soft: #3B1714;
+    --on-accent: #06140E;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--board-bg); color: var(--board-ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  .board { padding: 48px 56px 80px; min-width: 2300px; }
+  .board-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 40px; }
+  .board-head h1 { font-size: 34px; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .board-head p { margin: 0; color: var(--board-muted); font-size: 16px; line-height: 1.55; max-width: 760px; }
+  .toggle { display: inline-flex; background: #fff; border-radius: 999px; padding: 4px; border: 1px solid #d6d9d2; }
+  .toggle button { font: 600 14px var(--font); border: 0; background: none; padding: 10px 18px; border-radius: 999px; cursor: pointer; color: var(--board-muted); }
+  .toggle button[aria-pressed="true"] { background: var(--board-ink); color: #fff; }
+
+  section.flow { margin-top: 56px; }
+  .flow-head { display: flex; gap: 16px; align-items: baseline; margin-bottom: 20px; }
+  .flow-head .no { font-size: 15px; font-weight: 700; color: var(--board-muted); }
+  .flow-head h2 { font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+  .flow-head span.desc { color: var(--board-muted); font-size: 15px; }
+  .row { display: flex; gap: 28px; align-items: flex-start; }
+  figure { margin: 0; width: 360px; flex: none; }
+  figcaption { margin-top: 14px; font-size: 14px; line-height: 1.55; color: var(--board-muted); }
+  figcaption b { color: var(--board-ink); display: block; font-size: 15px; margin-bottom: 2px; }
+
+  /* ---------- 폰 프레임 ---------- */
+  .phone { width: 360px; height: 760px; border-radius: 36px; background: var(--bg); color: var(--ink); overflow: hidden; position: relative;
+           box-shadow: 0 0 0 8px #1c1f22, 0 24px 48px -12px rgba(0,0,0,.35); display: flex; flex-direction: column; }
+  .sb { height: 34px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-size: 13px; font-weight: 600; }
+  .sb i { font-style: normal; letter-spacing: 1px; opacity: .8; }
+  .scr { flex: 1; display: flex; flex-direction: column; padding: 8px 20px 20px; min-height: 0; }
+  .navbar { height: 20px; flex: none; display: flex; justify-content: center; align-items: center; }
+  .navbar::before { content: ""; width: 110px; height: 4px; border-radius: 4px; background: var(--ink); opacity: .35; }
+
+  /* 공통 부품 */
+  .top { display: flex; align-items: center; justify-content: space-between; height: 48px; }
+  .back { width: 44px; height: 44px; display: grid; place-items: center; margin-left: -12px; font-size: 22px; color: var(--ink); }
+  .steps { display: flex; gap: 6px; }
+  .steps b { width: 22px; height: 4px; border-radius: 4px; background: var(--line); }
+  .steps b.on { background: var(--ink); }
+  .h { font-size: 26px; line-height: 1.32; font-weight: 750; letter-spacing: -0.02em; margin: 12px 0 8px; text-wrap: pretty; }
+  .sub { font-size: 15.5px; line-height: 1.55; color: var(--muted); margin: 0 0 20px; }
+  .spacer { flex: 1; }
+  .cta { height: 56px; border-radius: 16px; border: 0; width: 100%; font: 700 17px var(--font); background: var(--ink); color: var(--bg); }
+  .cta.go { background: var(--go); color: var(--on-accent); }
+  .cta.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .cta[disabled] { opacity: .35; }
+  .link { text-align: center; font-size: 14.5px; color: var(--muted); padding: 14px 0 2px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  .card { background: var(--surface); border-radius: 20px; }
+  .list { background: var(--surface); border-radius: 20px; overflow: hidden; }
+  .item { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .item:first-child { border-top: 0; }
+  .item .t { flex: 1; min-width: 0; }
+  .item .t b { display: block; font-size: 16px; font-weight: 650; }
+  .item .t span { display: block; font-size: 13.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .item .v { font-size: 14.5px; color: var(--muted); white-space: nowrap; }
+  .chev::after { content: "›"; font-size: 22px; color: var(--muted); margin-left: 4px; }
+  .appic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex: none; color: #fff; }
+  .radio { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); flex: none; }
+  .radio.on { border: 7px solid var(--go); }
+  .checkbox { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line); flex: none; display: grid; place-items: center; }
+  .checkbox.on { background: var(--go); border-color: var(--go); }
+  .checkbox.on::after { content: ""; width: 10px; height: 6px; border: 2.5px solid var(--on-accent); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
+  .sel { background: var(--go-soft); }
+  .sel .t span { color: var(--go-ink); opacity: .8; }
+  .sw { width: 50px; height: 30px; border-radius: 30px; background: var(--line); position: relative; flex: none; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .sw.on { background: var(--go); }
+  .sw.on::after { left: 23px; }
+  .pill { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+  .pill.go { background: var(--go-soft); color: var(--go-ink); }
+  .pill.pro { background: var(--ink); color: var(--bg); }
+  .btn-s { height: 40px; padding: 0 16px; border-radius: 12px; border: 0; font: 700 14px var(--font); background: var(--ink); color: var(--bg); white-space: nowrap; }
+  .done-mark { width: 28px; height: 28px; border-radius: 50%; background: var(--go); flex: none; display: grid; place-items: center; }
+  .done-mark::after { content: ""; width: 11px; height: 6px; border: 2.5px solid var(--on-accent); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
+  .group-label { font-size: 13.5px; font-weight: 700; color: var(--muted); margin: 20px 4px 8px; }
+
+  /* 환영 화면의 흐름도 */
+  .story { margin: 28px 0 0; display: grid; gap: 0; }
+  .story .st { display: grid; grid-template-columns: 28px 1fr; gap: 14px; align-items: start; }
+  .story .dot { width: 14px; height: 14px; border-radius: 50%; margin: 5px 7px 0; background: var(--go); }
+  .story .dot.off { background: var(--muted); }
+  .story .rail { width: 2px; height: 30px; background: var(--line); margin-left: 13px; }
+  .story b { font-size: 17px; display: block; }
+  .story span { color: var(--muted); font-size: 14.5px; }
+
+  /* 메인 상태 블록 */
+  .hero-state { border-radius: 26px; padding: 22px 22px 20px; margin-top: 6px; }
+  .hero-state .lbl { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .hero-state .big { font-size: 34px; font-weight: 800; letter-spacing: -0.025em; margin: 10px 0 6px; line-height: 1.15; }
+  .hero-state p { margin: 0; font-size: 15.5px; line-height: 1.5; }
+  .s-idle { background: var(--surface); }
+  .s-idle .lbl { color: var(--muted); }
+  .s-drive { background: var(--go); color: var(--on-accent); }
+  .s-wait { background: var(--wait-soft); color: var(--ink); }
+  .s-wait .lbl { color: var(--wait); }
+  .s-err { background: var(--stop-soft); }
+  .s-err .lbl { color: var(--stop); }
+  .pulse { width: 10px; height: 10px; border-radius: 50%; background: currentColor; position: relative; }
+  .pulse::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid currentColor; opacity: .5; animation: ring 2s ease-out infinite; }
+  @keyframes ring { from { transform: scale(.5); opacity: .7; } to { transform: scale(1.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .pulse::after { animation: none; } }
+  .hero-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .hero-actions button { flex: 1; height: 50px; border-radius: 14px; border: 0; font: 700 15.5px var(--font); }
+  .count { font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; border-radius: 6px; background: rgba(0,0,0,.08); margin-top: 16px; overflow: hidden; }
+  .phone.dark .bar { background: rgba(255,255,255,.1); }
+  .bar i { display: block; height: 100%; width: 62%; background: var(--wait); border-radius: 6px; }
+
+  .apphead { display: flex; align-items: center; justify-content: space-between; height: 52px; }
+  .apphead h3 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; margin-right: -8px; }
+  .gear { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--ink); position: relative; }
+  .gear::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--ink); }
+
+  .rule { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-top: 1px solid var(--line); min-height: 60px; }
+  .rule:first-child { border-top: 0; }
+  .rule .k { width: 44px; font-size: 13.5px; font-weight: 700; color: var(--muted); flex: none; }
+  .rule .val { flex: 1; font-size: 15.5px; font-weight: 600; }
+  .trip { display: flex; justify-content: space-between; font-size: 14.5px; padding: 10px 2px; border-top: 1px solid var(--line); }
+  .trip:first-of-type { border-top: 0; }
+  .ad { margin-top: auto; height: 56px; border-radius: 14px; border: 1.5px dashed var(--line); display: grid; place-items: center; font-size: 13px; color: var(--muted); }
+
+  /* 설정의 세그먼트 */
+  .seg { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--surface-2); border-radius: 12px; padding: 3px; margin: 4px 16px 14px; }
+  .seg span { text-align: center; font-size: 14px; font-weight: 600; padding: 9px 0; border-radius: 9px; color: var(--muted); }
+  .seg span.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+
+  /* 결제 */
+  .price { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; }
+  .cmp { display: grid; grid-template-columns: 1fr 64px 64px; font-size: 14.5px; }
+  .cmp div { padding: 12px 0; border-top: 1px solid var(--line); }
+  .cmp .hd { border-top: 0; font-size: 13px; font-weight: 700; color: var(--muted); padding-top: 0; }
+  .cmp .c { text-align: center; }
+  .yes { color: var(--go); font-weight: 800; }
+  .no { color: var(--muted); }
+
+  /* 시스템 알림 */
+  .shade { background: var(--surface); border-radius: 22px; padding: 14px 16px; margin-top: 10px; }
+  .shade .app { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .shade b { display: block; font-size: 15.5px; margin-top: 6px; }
+  .shade span { font-size: 14px; color: var(--muted); }
+  .shade .acts { display: flex; gap: 18px; margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--go); }
+
+  /* 앱 아이콘 (임시) */
+  .appmark { width: 96px; height: 96px; border-radius: 28px; background: var(--go); display: grid; place-items: center; }
+  .appmark svg { width: 52px; height: 52px; }
+  .appmark.sm { width: 22px; height: 22px; border-radius: 7px; }
+  .appmark.sm svg { width: 13px; height: 13px; }
+  .addrow { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--go); font-weight: 700; font-size: 15.5px; }
+  .plus { width: 44px; height: 44px; border-radius: 12px; border: 1.5px dashed var(--go); display: grid; place-items: center; font-size: 22px; font-weight: 500; flex: none; }
+  .x { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); font-size: 14px; flex: none; }
+  /* 바텀시트 */
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 28px 28px 0 0; padding: 12px 20px 20px; }
+  .sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 14px; }
+  .stepnum { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 800; display: grid; place-items: center; flex: none; }
+  .guide { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.45; }
+  .guide:first-of-type { border-top: 0; }
+  .path { display: inline-block; font-size: 13px; font-weight: 700; background: var(--surface-2); padding: 2px 8px; border-radius: 6px; margin-top: 4px; }
+  .faq { padding: 16px; border-top: 1px solid var(--line); }
+  .faq:first-child { border-top: 0; }
+  .faq b { font-size: 15.5px; display: flex; justify-content: space-between; }
+  .faq p { margin: 8px 0 0; font-size: 14px; color: var(--muted); line-height: 1.55; }
+  .changes { background: #fff; border-radius: 18px; padding: 18px 22px; margin-top: 20px; max-width: 980px; font-size: 15px; line-height: 1.7; }
+  .changes b { font-size: 15px; }
+
+  /* 원칙 표 */
+  .principles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 20px; max-width: 1560px; }
+  .principles div { background: #fff; border-radius: 18px; padding: 20px 22px; }
+  .principles b { display: block; font-size: 17px; margin-bottom: 6px; }
+  .principles p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--board-muted); }
+  .tokens { display: flex; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
+  .tok { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 10px 14px 10px 10px; font-size: 13.5px; }
+  .tok i { width: 30px; height: 30px; border-radius: 9px; display: block; }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <header class="board-head">
+    <div>
+      <h1>드라이브온 — UI 기획 v2</h1>
+      <p>스토어 제목 <b>「드라이브온 - 네비·앱 자동 실행 종료」</b>. 차에 타면 네비와 자주 쓰는 앱이 켜지고, 내리면 꺼지는 앱. 사용자는 앱을 <b>처음 1분 설정</b>할 때와 <b>문제가 생겼을 때</b>만 엽니다.
+        그래서 설정은 묻는 순서대로 한 화면에 하나씩, 메인은 지금 상태 하나만 크게 보여 줍니다.</p>
+    </div>
+    <div class="changes" style="margin:0;max-width:520px;flex:none"><b>v1 → v2 바뀐 점</b><br>① 네비뿐 아니라 <b>어떤 앱이든</b> 같이 켜기 (무료 1개, 평생 이용권 여러 개)<br>② 시작 화면(스플래시) 추가 — 시스템 기본 방식, 1초 미만<br>③ 필요할 때 뜨는 <b>도움말</b>, 설정의 <b>자주 묻는 질문</b> 추가</div>
+    <div class="toggle" role="group" aria-label="화면 테마">
+      <button aria-pressed="true" data-t="light">라이트</button>
+      <button aria-pressed="false" data-t="dark">다크 (야간 운전)</button>
+    </div>
+  </header>
+
+  <!-- ===================== 1. 첫 설정 ===================== -->
+  <section class="flow">
+    <div class="flow-head"><span class="no">01</span><h2>시작 · 첫 설정 — 3단계, 1분</h2><span class="desc">질문 하나에 화면 하나. 고르면 바로 다음으로.</span></div>
+    <div class="row">
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr" style="align-items:center;justify-content:center">
+            <div class="appmark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 20 12 16 5 20Z" fill="#fff"/></svg></div>
+            <div style="position:absolute;bottom:52px;left:0;right:0;text-align:center;font-weight:800;font-size:17px;letter-spacing:-0.01em">드라이브온</div>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>시작 화면 (스플래시)</b>안드로이드 기본 방식. 아이콘만 1초 미만으로 보이고 바로 넘어갑니다. 일부러 기다리게 하지 않습니다. 아이콘은 임시.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div style="height:56px"></div>
+            <div class="h" style="font-size:30px">차에 타면 네비가 켜지고,<br>내리면 알아서 꺼져요</div>
+            <p class="sub">한 번만 설정하면 매일 자동으로 움직여요.</p>
+            <div class="story">
+              <div class="st"><i class="dot"></i><div><b>충전기 꽂기 · 차 블루투스 연결</b><span>네비와 음악 앱이 바로 켜져요</span></div></div>
+              <i class="rail"></i>
+              <div class="st"><i class="dot"></i><div><b>운전</b><span>화면을 안 만져도 돼요</span></div></div>
+              <i class="rail"></i>
+              <div class="st"><i class="dot off"></i><div><b>충전기 빼기 · 시동 끄기</b><span>10초 뒤 켰던 앱만 깔끔하게 꺼요</span></div></div>
+            </div>
+            <div class="spacer"></div>
+            <button class="cta">시작하기</button>
+            <div class="link">설정은 언제든 바꿀 수 있어요</div>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>환영</b>기능 설명 대신 "언제 무슨 일이 일어나는지"를 순서로 보여 줍니다. 버튼은 하나.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div class="top"><span class="back">←</span><div class="steps"><b class="on"></b><b></b><b></b></div><span style="width:32px"></span></div>
+            <div class="h">무엇을 켤까요?</div>
+            <p class="sub">이 폰에 설치된 네비를 찾았어요.</p>
+            <div class="list">
+              <div class="item sel"><div class="appic" style="background:#03C75A">N</div><div class="t"><b>네이버 지도</b></div><span class="radio on"></span></div>
+              <div class="item"><div class="appic" style="background:#2B2E33">T</div><div class="t"><b>TMAP</b></div><span class="radio"></span></div>
+              <div class="item"><div class="appic" style="background:#F2C200;color:#1b1b1b">K</div><div class="t"><b>카카오내비</b></div><span class="radio"></span></div>
+            </div>
+            <div class="group-label">같이 켤 앱 <span class="muted" style="font-weight:500">· 선택</span></div>
+            <div class="list">
+              <div class="item"><div class="appic" style="background:#00CD3C">M</div><div class="t"><b>멜론</b><span>네비 다음에 켜고, 화면은 네비로</span></div><span class="x">✕</span></div>
+              <div class="addrow"><span class="plus">+</span>앱 추가</div>
+            </div>
+            <div class="spacer"></div>
+            <button class="cta">다음</button>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>1단계 · 켤 앱</b>네비는 하나 고르고, 음악·블랙박스·업무 앱은 "같이 켤 앱"으로 추가. 화면 맨 앞에는 항상 네비가 오게 합니다. 아이콘은 실제 앱에서 폰의 진짜 아이콘으로.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div class="top"><span class="back">←</span><div class="steps"><b class="on"></b><b class="on"></b><b></b></div><span style="width:32px"></span></div>
+            <div class="h">언제 켤까요?</div>
+            <p class="sub">둘 다 고르면 하나만 돼도 켜져요.</p>
+            <div class="list">
+              <div class="item sel"><div class="t"><b>충전기를 꽂으면</b><span>유선·무선 거치대 모두</span></div><span class="checkbox on"></span></div>
+              <div class="item sel"><div class="t"><b>차 블루투스가 연결되면</b><span>차량 오디오에 연결될 때</span></div><span class="checkbox on"></span></div>
+            </div>
+            <div class="group-label">어느 기기가 내 차인가요?</div>
+            <div class="list">
+              <div class="item"><div class="t"><b>KIA MOTORS</b><span>최근 연결 · 차량</span></div><span class="checkbox on"></span></div>
+              <div class="item"><div class="t"><b>Galaxy Buds2 Pro</b><span>이어폰</span></div><span class="checkbox"></span></div>
+            </div>
+            <p class="small muted" style="margin:10px 4px 0;line-height:1.5">이어폰을 고르면 걸을 때도 켜져요.</p>
+            <div class="spacer"></div>
+            <button class="cta">다음</button>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>2단계 · 조건</b>블루투스를 고르면 기기 목록이 바로 아래에 펼쳐집니다. 차량으로 보이는 기기를 위로, 이어폰은 경고와 함께.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div class="top"><span class="back">←</span><div class="steps"><b class="on"></b><b class="on"></b><b class="on"></b></div><span style="width:32px"></span></div>
+            <div class="h">허용이 3가지 필요해요</div>
+            <p class="sub">하나씩 눌러 켜고 돌아오면 자동으로 체크돼요.</p>
+            <div class="list">
+              <div class="item"><span class="done-mark"></span><div class="t"><b>다른 앱 위에 표시</b><span>화면이 꺼져 있어도 네비를 띄워요</span></div></div>
+              <div class="item"><span class="done-mark"></span><div class="t"><b>배터리 사용 제한 없음</b><span>폰이 앱을 잠재우지 않게 해요</span></div></div>
+              <div class="item"><span class="radio" style="border-style:dashed"></span><div class="t"><b>알림</b><span>대기 중임을 상단에 작게 표시해요</span></div><button class="btn-s">허용</button></div>
+            </div>
+            <div class="group-label">선택</div>
+            <div class="list">
+              <div class="item"><span class="radio" style="border-style:dashed"></span><div class="t"><b>네비만 깔끔하게 끄기</b><span>접근성 권한 · 화면 내용은 저장하지 않아요</span></div><button class="btn-s" style="background:var(--surface-2);color:var(--ink)">켜기</button></div>
+            </div>
+            <div class="spacer"></div>
+            <button class="cta" disabled>2 / 3 완료</button>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>3단계 · 권한</b>왜 필요한지 한 줄씩. 필수 3개를 다 켜야 버튼이 활성화됩니다. 접근성은 강요하지 않습니다 (구글 심사에도 유리).</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div style="height:56px"></div>
+            <div class="h" style="font-size:30px">준비됐어요.<br>한번 시험해 볼까요?</div>
+            <p class="sub">지금 충전기를 꽂아 보세요. 네이버 지도와 멜론이 켜지면 성공이에요.</p>
+            <div class="card" style="padding:20px">
+              <div style="display:flex;align-items:center;gap:12px;color:var(--go);font-weight:700"><i class="pulse"></i>충전기를 기다리는 중…</div>
+              <div style="border-top:1px solid var(--line);margin:16px 0 0;padding-top:16px;display:flex;align-items:center;gap:12px">
+                <span class="done-mark"></span><div><b style="font-size:16px">이전 시험: 성공</b><div class="small muted">네이버 지도 · 멜론이 1초 안에 켜졌어요</div></div>
+              </div>
+            </div>
+            <div class="spacer"></div>
+            <button class="cta go">완료</button>
+            <div class="link">나중에 차에서 해 볼게요</div>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>바로 시험</b>설정이 끝나는 순간 "진짜 되는지" 확인시킵니다. 경쟁 앱 리뷰의 "되는지 모르겠다" 불안을 여기서 없앱니다.</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ===================== 2. 메인 ===================== -->
+  <section class="flow">
+    <div class="flow-head"><span class="no">02</span><h2>메인 — 지금 상태 하나만 크게</h2><span class="desc">4가지 상태. 색만 봐도 압니다.</span></div>
+    <div class="row">
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div class="apphead"><h3>드라이브온</h3><span class="icon-btn"><i class="gear"></i></span></div>
+            <div class="hero-state s-idle">
+              <div class="lbl"><span class="sw on" style="transform:scale(.8);margin-left:-5px"></span>자동 실행 켜짐</div>
+              <div class="big">대기 중</div>
+              <p class="muted">충전기를 꽂거나 KIA MOTORS에 연결되면 네이버 지도와 멜론을 켜요.</p>
+            </div>
+            <div class="list" style="margin-top:12px">
+              <div class="rule"><span class="k">켜기</span><span class="val">충전 · KIA MOTORS</span><span class="chev"></span></div>
+              <div class="rule"><span class="k">앱</span><span class="val">네이버 지도 + 멜론</span><span class="chev"></span></div>
+              <div class="rule"><span class="k">끄기</span><span class="val">10초 뒤 켰던 앱만 끄기</span><span class="chev"></span></div>
+            </div>
+            <div class="group-label">최근 운행</div>
+            <div class="card" style="padding:4px 16px">
+              <div class="trip"><span>오늘 08:12 — 08:54</span><span class="muted">42분</span></div>
+              <div class="trip"><span>어제 18:40 — 19:21</span><span class="muted">41분</span></div>
+            </div>
+            <div class="ad" style="margin-top:14px">광고 배너 (무료판 · 운행 중엔 숨김)</div>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>대기</b>평소 화면. 지금 규칙을 문장 3줄로 요약하고, 줄을 누르면 바로 그 설정으로 갑니다. 광고는 여기 하나뿐.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div class="apphead"><h3>드라이브온</h3><span class="icon-btn"><i class="gear"></i></span></div>
+            <div class="hero-state s-drive">
+              <div class="lbl"><i class="pulse"></i>운행 중</div>
+              <div class="big"><span class="count">23</span>분째 운전 중</div>
+              <p>충전 연결 08:12 · 네이버 지도 · 멜론 실행 중</p>
+              <div class="hero-actions">
+                <button style="background:rgba(255,255,255,.2);color:inherit">네비 열기</button>
+                <button style="background:rgba(0,0,0,.18);color:inherit">지금 끄기</button>
+              </div>
+            </div>
+            <div class="list" style="margin-top:12px">
+              <div class="rule"><span class="k">켜기</span><span class="val">충전 · KIA MOTORS</span><span class="chev"></span></div>
+              <div class="rule"><span class="k">앱</span><span class="val">네이버 지도 + 멜론</span><span class="chev"></span></div>
+              <div class="rule"><span class="k">끄기</span><span class="val">10초 뒤 켰던 앱만 끄기</span><span class="chev"></span></div>
+            </div>
+            <div class="spacer"></div>
+            <p class="small muted" style="text-align:center;margin:0">운행 중에는 광고를 보여 주지 않아요</p>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>운행 중</b>초록 한 덩어리. 운전 중 실수로 앱을 열어도 할 일은 두 개뿐입니다.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div class="apphead"><h3>드라이브온</h3><span class="icon-btn"><i class="gear"></i></span></div>
+            <div class="hero-state s-wait">
+              <div class="lbl">충전기가 빠졌어요</div>
+              <div class="big"><span class="count">6</span>초 뒤 앱을 꺼요</div>
+              <p class="muted">그 사이 다시 꽂으면 그대로 둬요.</p>
+              <div class="bar"><i></i></div>
+              <div class="hero-actions">
+                <button style="background:var(--ink);color:var(--bg)">지금 끄기</button>
+                <button style="background:var(--surface);color:var(--ink)">계속 켜 두기</button>
+              </div>
+            </div>
+            <div class="list" style="margin-top:12px">
+              <div class="rule"><span class="k">켜기</span><span class="val">충전 · KIA MOTORS</span><span class="chev"></span></div>
+              <div class="rule"><span class="k">앱</span><span class="val">네이버 지도 + 멜론</span><span class="chev"></span></div>
+              <div class="rule"><span class="k">끄기</span><span class="val">10초 뒤 켰던 앱만 끄기</span><span class="chev"></span></div>
+            </div>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>종료 대기</b>"왜 꺼졌지?"를 없애는 화면. 남은 시간과 취소 버튼을 보여 줍니다. 같은 내용이 알림으로도 뜹니다.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div class="apphead"><h3>드라이브온</h3><span class="icon-btn"><i class="gear"></i></span></div>
+            <div class="hero-state s-err">
+              <div class="lbl">⚠ 자동 실행이 멈췄어요</div>
+              <div class="big" style="font-size:28px">허용 하나가<br>꺼져 있어요</div>
+              <p class="muted">'다른 앱 위에 표시'가 꺼졌어요. 폰 업데이트 뒤에 자주 생겨요.</p>
+              <div class="hero-actions"><button style="background:var(--stop);color:#fff">다시 켜기</button></div>
+              <div style="text-align:center;font-size:14px;font-weight:600;margin-top:14px;color:var(--stop)">왜 자꾸 꺼지나요? ›</div>
+            </div>
+            <div class="list" style="margin-top:12px">
+              <div class="rule"><span class="k">켜기</span><span class="val">충전 · KIA MOTORS</span><span class="chev"></span></div>
+              <div class="rule"><span class="k">앱</span><span class="val">네이버 지도 + 멜론</span><span class="chev"></span></div>
+              <div class="rule"><span class="k">끄기</span><span class="val">10초 뒤 켰던 앱만 끄기</span><span class="chev"></span></div>
+            </div>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>문제 생김</b>경쟁 앱 1위 불만 "권한이 풀려서 안 됨"에 대한 답. 원인과 해결 버튼 하나를 바로 보여 주고, 알림으로도 알립니다.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone" style="background:linear-gradient(#3b4148,#20252a)">
+          <div class="sb" style="color:#fff"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr" style="padding-top:20px">
+            <div style="color:#fff;font-size:44px;font-weight:300;letter-spacing:-0.02em">9:41</div>
+            <div style="color:#ffffffb0;font-size:14px;margin-bottom:8px">11월 15일 일요일</div>
+            <div class="shade">
+              <div class="app"><span class="appmark sm"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 20 12 16 5 20Z" fill="#fff"/></svg></span> 드라이브온 · 지금</div>
+              <b>6초 뒤 네이버 지도 · 멜론을 꺼요</b>
+              <span>충전기가 빠졌어요</span>
+              <div class="acts"><span>계속 켜 두기</span><span>지금 끄기</span></div>
+            </div>
+            <div class="shade" style="opacity:.92">
+              <div class="app"><span class="appmark sm"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 20 12 16 5 20Z" fill="#fff"/></svg></span> 드라이브온</div>
+              <b style="font-weight:600;font-size:14.5px">대기 중 · 충전하면 네이버 지도를 켜요</b>
+            </div>
+          </div>
+          <div class="navbar" style="filter:invert(1)"></div>
+        </div>
+        <figcaption><b>알림</b>상시 알림은 한 줄로 조용히. 종료 대기만 버튼이 달린 알림으로 띄워, 앱을 안 열어도 취소할 수 있습니다.</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ===================== 3. 설정 · 이용권 ===================== -->
+  <section class="flow">
+    <div class="flow-head"><span class="no">03</span><h2>설정 · 이용권</h2><span class="desc">무료로 핵심은 다 되고, 편의 기능은 평생 이용권으로.</span></div>
+    <div class="row">
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr" style="overflow:hidden">
+            <div class="top"><span class="back">←</span><b style="font-size:17px">설정</b><span style="width:32px"></span></div>
+            <div class="group-label" style="margin-top:6px">기본</div>
+            <div class="list">
+              <div class="item"><div class="t"><b>켤 앱</b></div><span class="v">네이버 지도 + 멜론</span><span class="chev"></span></div>
+              <div class="item"><div class="t"><b>켜는 조건</b></div><span class="v">충전 · 블루투스 1대</span><span class="chev"></span></div>
+            </div>
+            <div class="group-label">끌 때</div>
+            <div class="list">
+              <div class="item" style="border-bottom:0"><div class="t"><b>끄기 전에 기다리기</b><span>잠깐 빠졌다 다시 꽂혀도 안 꺼져요</span></div></div>
+              <div class="seg"><span>0초</span><span>5초</span><span class="on">10초</span><span>30초</span><span>1분</span></div>
+              <div class="item"><div class="t"><b>켰던 앱만 끄기</b><span>다른 앱은 그대로 둬요 · 추천</span></div><span class="radio on"></span></div>
+              <div class="item"><div class="t"><b>최근 앱 모두 닫기</b><span>가장 확실하지만 다른 앱도 닫혀요</span></div><span class="radio"></span></div>
+            </div>
+            <div class="group-label">운전 편의 <span class="pill pro" style="margin-left:4px">평생 이용권</span></div>
+            <div class="list">
+              <div class="item"><div class="t"><b>내리면 화면 끄기</b></div><span class="sw"></span></div>
+            </div>
+            <div class="list" style="margin-top:12px">
+              <div class="item"><div class="t"><b>도움말 · 자주 묻는 질문</b></div><span class="chev"></span></div>
+            </div>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>설정</b>메인의 3줄 규칙과 같은 순서. 도움말은 맨 아래. 가장 많이 바꿀 "기다리는 시간"은 목록 대신 한 줄 선택으로.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div class="top"><span class="back">✕</span><span></span><span style="width:32px"></span></div>
+            <div class="h" style="margin-top:4px">한 번 결제로<br>평생 써요</div>
+            <p class="sub">구독이 아니에요. 매달 돈이 나가지 않아요.</p>
+            <div class="card" style="padding:18px 18px 6px">
+              <div class="cmp">
+                <div class="hd"></div><div class="hd c">무료</div><div class="hd c">평생</div>
+                <div>네비 자동 켜기 · 끄기</div><div class="c yes">✓</div><div class="c yes">✓</div>
+                <div>광고 없음</div><div class="c no">—</div><div class="c yes">✓</div>
+                <div>같이 켤 앱</div><div class="c no">1개</div><div class="c yes">여러 개</div>
+                <div>차 여러 대</div><div class="c no">1대</div><div class="c yes">✓</div>
+                <div>내리면 화면 끄기</div><div class="c no">—</div><div class="c yes">✓</div>
+                <div>앞으로 추가될 기능</div><div class="c no">—</div><div class="c yes">✓</div>
+              </div>
+            </div>
+            <div class="spacer"></div>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">
+              <span class="muted">평생 이용권</span><span class="price">3,900원</span>
+            </div>
+            <button class="cta go">3,900원에 평생 쓰기</button>
+            <div class="link">구매 복원 · 무료로 계속 쓰기</div>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>이용권</b>"구독 아님"을 가장 위에. 경쟁 앱의 월 구독 불만을 정면으로 겨냥합니다. 첫 실행 때 강요하지 않고, 설정과 대기 화면 광고에서만 진입.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr" style="opacity:.5">
+            <div class="apphead"><h3>드라이브온</h3><span class="icon-btn"><i class="gear"></i></span></div>
+            <div class="hero-state s-err"><div class="lbl">⚠ 자동 실행이 멈췄어요</div><div class="big" style="font-size:28px">허용 하나가<br>꺼져 있어요</div></div>
+          </div>
+          <div class="dim"></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <div class="h" style="font-size:22px;margin:4px 0 6px">삼성폰에서 안 꺼지게 하기</div>
+            <p class="sub" style="margin-bottom:8px">삼성폰은 배터리를 아끼려고 앱을 잠재워요. 2가지만 바꾸면 돼요.</p>
+            <div class="guide"><span class="stepnum">1</span><div>드라이브온을 <b>'절전 예외 앱'</b>에 추가<br><span class="path">설정 › 배터리 › 백그라운드 사용 제한</span></div></div>
+            <div class="guide"><span class="stepnum">2</span><div><b>'사용하지 않는 앱 절전'</b> 끄기<br><span class="path">같은 화면 아래쪽</span></div></div>
+            <button class="cta" style="margin-top:14px">설정 화면 열기</button>
+          </div>
+        </div>
+        <figcaption><b>도움말 · 필요할 때만</b>문제가 처음 생긴 순간에 그 폰 제조사에 맞는 해결법을 아래에서 올려 보여 줍니다. 설명서를 미리 읽게 하지 않습니다.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div class="top"><span class="back">←</span><b style="font-size:17px">도움말</b><span style="width:32px"></span></div>
+            <div class="list" style="margin-top:6px">
+              <div class="faq"><b>충전기를 꽂아도 안 켜져요 <span class="muted">⌃</span></b><p>메인 화면이 빨간색이면 '다시 켜기'를 눌러 주세요. 초록·흰색인데도 안 켜지면 '켜는 조건'에 충전이 켜져 있는지 확인해 주세요.</p></div>
+              <div class="faq"><b>내려도 앱이 안 꺼져요 <span class="muted">⌄</span></b></div>
+              <div class="faq"><b>잠깐 정차했는데 꺼졌어요 <span class="muted">⌄</span></b></div>
+              <div class="faq"><b>배터리를 많이 쓰나요? <span class="muted">⌄</span></b></div>
+              <div class="faq"><b>이용권을 다른 폰에서도 쓸 수 있나요? <span class="muted">⌄</span></b></div>
+            </div>
+            <div class="spacer"></div>
+            <button class="cta ghost">문의하기 (이메일)</button>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>자주 묻는 질문</b>경쟁 앱 리뷰에서 실제로 많이 나온 질문 순서. 첫 질문만 펼쳐 둡니다.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone dark-preview">
+          <div class="sb"><span>9:41</span><i>▂▄▆ ▮</i></div>
+          <div class="scr">
+            <div class="apphead"><h3>드라이브온</h3><span class="icon-btn"><i class="gear"></i></span></div>
+            <div class="hero-state s-drive">
+              <div class="lbl"><i class="pulse"></i>운행 중</div>
+              <div class="big"><span class="count">23</span>분째 운전 중</div>
+              <p>충전 연결 08:12 · 네이버 지도 · 멜론 실행 중</p>
+            </div>
+            <div class="list" style="margin-top:12px">
+              <div class="rule"><span class="k">켜기</span><span class="val">충전 · KIA MOTORS</span><span class="chev"></span></div>
+              <div class="rule"><span class="k">앱</span><span class="val">네이버 지도 + 멜론</span><span class="chev"></span></div>
+              <div class="rule"><span class="k">끄기</span><span class="val">10초 뒤 켰던 앱만 끄기</span><span class="chev"></span></div>
+            </div>
+          </div>
+          <div class="navbar"></div>
+        </div>
+        <figcaption><b>다크 모드</b>밤 운전에 눈부시지 않게. 폰 설정을 따라갑니다. 위의 "다크" 버튼으로 모든 화면을 바꿔 볼 수 있습니다.</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ===================== 4. 원칙 ===================== -->
+  <section class="flow">
+    <div class="flow-head"><span class="no">04</span><h2>디자인 원칙</h2></div>
+    <div class="principles">
+      <div><b>운전 중엔 할 일이 없게</b><p>운행 중 화면에서 누를 수 있는 건 두 개뿐. 광고·팝업·결제 유도는 운행 중 절대 띄우지 않습니다.</p></div>
+      <div><b>색 = 상태</b><p>초록 운행, 주황 곧 꺼짐, 빨강 문제. 글을 안 읽어도 알 수 있게 색은 이 세 가지에만 씁니다.</p></div>
+      <div><b>설명은 사람 말로</b><p>"BAL 차단", "접근성 서비스" 대신 "화면이 꺼져 있어도 네비를 띄워요". 모든 문구는 존댓말, 한 줄.</p></div>
+      <div><b>큰 손가락, 큰 글씨</b><p>누르는 곳은 최소 48dp, 상태 글씨 34pt. 거치대에 꽂힌 폰을 한 번에 눌러도 맞게.</p></div>
+    </div>
+    <div class="tokens">
+      <span class="tok"><i style="background:#0B8F5F"></i>운행 · 주 색상 #0B8F5F</span>
+      <span class="tok"><i style="background:#B86E00"></i>곧 꺼짐 #B86E00</span>
+      <span class="tok"><i style="background:#C8372D"></i>문제 #C8372D</span>
+      <span class="tok"><i style="background:#14171A"></i>글자 #14171A</span>
+      <span class="tok"><i style="background:#F4F5F1;border:1px solid #ddd"></i>배경 #F4F5F1</span>
+      <span class="tok" style="font-weight:600">글꼴 Pretendard (무료 · 상업 이용 가능)</span>
+    </div>
+  </section>
+
+</div>
+<script>
+  // 라이트 / 다크 전환 (마지막 '다크 모드' 미리보기는 항상 다크)
+  const btns = document.querySelectorAll('.toggle button');
+  function setTheme(t) {
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+    document.querySelectorAll('.phone').forEach(p => {
+      if (p.classList.contains('dark-preview')) { p.classList.add('dark'); return; }
+      p.classList.toggle('dark', t === 'dark');
+    });
+    try { localStorage.setItem('driveon-theme', t); } catch (e) {}
+  }
+  btns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+  const q = new URLSearchParams(location.search).get('theme');
+  setTheme(q || (function(){ try { return localStorage.getItem('driveon-theme'); } catch (e) { return null; } })() || 'light');
+</script>
+</body>
+</html>
