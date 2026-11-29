@@ -165,8 +165,8 @@ fun ColumnScope.PermContent(store: Store) {
                         MiuiStep(2, "'허용'을 골라요", "'항상 묻기'나 '거부'면 네비가 안 떠요")
                         MiuiStep(3, "같은 화면에서 '잠금 화면에 표시'도 '허용'", "화면이 잠겨 있을 때도 떠요 (권장)")
                     } else {
-                        MiuiStep(1, "다음 화면(자동 시작) 목록에서", "'드라이브온'을 찾아요")
-                        MiuiStep(2, "오른쪽 스위치를 켜요", "꺼져 있으면 폰이 드라이브온을 멈춰 끄기가 안 돼요")
+                        MiuiStep(1, "다음 화면(자동 시작) 목록에서", "'주행스위치'를 찾아요")
+                        MiuiStep(2, "오른쪽 스위치를 켜요", "꺼져 있으면 폰이 주행스위치를 멈춰 끄기가 안 돼요")
                     }
                     Text("다 하고 뒤로 나오면 자동으로 체크돼요.", style = T.sub, color = P.muted)
                 }
@@ -185,9 +185,9 @@ fun ColumnScope.PermContent(store: Store) {
         containerColor = P.surface,
         title = { Text("접근성 권한 사용 안내", style = T.item.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold), color = P.ink) },
         text = {
-            Text("드라이브온은 차에서 내리면 켰던 앱을 닫기 위해 접근성 권한을 사용해요.\n\n" +
+            Text("주행스위치는 차에서 내리면 켰던 앱을 닫기 위해 접근성 권한을 사용해요.\n\n" +
                 "• 최근 앱 화면에서 켰던 앱의 카드를 찾아 닫아요\n• 원하면 화면을 꺼요\n\n" +
-                "화면 내용이나 개인정보는 수집·저장·전송하지 않아요.\n\n다음 화면에서 '설치된 앱 › 드라이브온 앱 끄기'를 켜 주세요.",
+                "화면 내용이나 개인정보는 수집·저장·전송하지 않아요.\n\n다음 화면에서 '설치된 앱 › 주행스위치 앱 끄기'를 켜 주세요.",
                 style = T.body, color = P.ink)
         },
         confirmButton = { TextButton(onClick = { disclose = false; Perms.settingsIntent(c, Perm.ACCESS)?.let { c.startActivity(it) } }) { Text("동의하고 켜기", style = T.label.copy(fontSize = 15.sp), color = P.go) } },

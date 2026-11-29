@@ -102,7 +102,7 @@ fun SettingsScreen(store: Store, back: () -> Unit, go: (String) -> Unit) {
                 Divider()
                 Row64("도움말 · 자주 묻는 질문", trailing = { Chev() }, onClick = { go("help") })
             }
-            Text("드라이브온 ${versionName(c)}", style = T.small, color = P.muted,
+            Text("주행스위치 ${versionName(c)}", style = T.small, color = P.muted,
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 20.dp, bottom = 24.dp).clickable { go("log") })
         }
     }
@@ -212,7 +212,7 @@ fun HelpScreen(back: () -> Unit, showGuide: () -> Unit, go: (String) -> Unit) {
             VSpace(20.dp)
         }
         Cta("문의하기 (이메일)", kind = "ghost") {
-            val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_SUBJECT, "[드라이브온 ${versionName(c)}] 문의")
+            val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_SUBJECT, "[주행스위치 ${versionName(c)}] 문의")
                 .putExtra(Intent.EXTRA_TEXT, "\n\n---\n최근 기록\n" + Prefs.logs(c).take(20).joinToString("\n"))
             try { c.startActivity(i) } catch (_: Exception) { Toast.makeText(c, "메일 앱이 없어요", Toast.LENGTH_SHORT).show() }
         }
@@ -226,7 +226,7 @@ fun GuideSheetContent(onOpen: () -> Unit) {
     Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
         Text(if (samsung) "삼성폰에서 안 꺼지게 하기" else "앱이 잠들지 않게 하기", style = T.title.copy(fontSize = 22.sp), color = P.ink, modifier = Modifier.padding(bottom = 6.dp))
         Text(if (samsung) "삼성폰은 배터리를 아끼려고 앱을 잠재워요. 2가지만 바꾸면 돼요." else "일부 폰은 배터리를 아끼려고 앱을 잠재워요.", style = T.body, color = P.muted, modifier = Modifier.padding(bottom = 8.dp))
-        GuideStep(1, "드라이브온 배터리를 '제한 없음'으로", if (samsung) "앱 정보 › 배터리 › 제한 없음" else "앱 정보 › 배터리 › 제한 없음")
+        GuideStep(1, "주행스위치 배터리를 '제한 없음'으로", if (samsung) "앱 정보 › 배터리 › 제한 없음" else "앱 정보 › 배터리 › 제한 없음")
         Divider()
         GuideStep(2, "'사용하지 않는 앱 절전'에서 빼기", if (samsung) "설정 › 배터리 › 백그라운드 사용 제한" else "설정 › 배터리 › 절전 예외")
         VSpace(14.dp)

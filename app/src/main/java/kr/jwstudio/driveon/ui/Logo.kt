@@ -75,10 +75,10 @@ fun LogoMark(size: Dp, modifier: Modifier = Modifier, bob: Boolean = false) {
     }
 }
 
-/** 「드라이브온」 글자. animate=true면 한 자씩 올라오고 '온'이 켜진다 */
+/** 「주행스위치」 글자. animate=true면 한 자씩 올라오고 '스위치'가 켜진다 */
 @Composable
 fun Wordmark(fontSize: TextUnit = 20.sp, animate: Boolean = false) {
-    val letters = listOf("드", "라", "이", "브", "온")
+    val letters = listOf("주", "행", "스", "위", "치")
     Row(verticalAlignment = Alignment.CenterVertically) {
         letters.forEachIndexed { i, ch ->
             val a = remember { Animatable(if (animate) 0f else 1f) }
@@ -86,7 +86,7 @@ fun Wordmark(fontSize: TextUnit = 20.sp, animate: Boolean = false) {
             Text(
                 ch,
                 style = T.title.copy(fontSize = fontSize, letterSpacing = (-0.6).sp),
-                color = if (i == 4) P.go else P.ink,
+                color = if (i >= 2) P.go else P.ink,
                 modifier = Modifier.graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 14.dp.toPx() },
             )
         }
