@@ -1,4 +1,4 @@
-package com.jw.driveon.ui
+package kr.jwstudio.driveon.ui
 
 import android.app.Activity
 import android.content.Context
@@ -39,13 +39,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
-import com.jw.driveon.Ads
-import com.jw.driveon.Billing
-import com.jw.driveon.BuildConfig
-import com.jw.driveon.Health
-import com.jw.driveon.License
-import com.jw.driveon.Prefs
-import com.jw.driveon.Remote
+import kr.jwstudio.driveon.Ads
+import kr.jwstudio.driveon.Billing
+import kr.jwstudio.driveon.BuildConfig
+import kr.jwstudio.driveon.Health
+import kr.jwstudio.driveon.License
+import kr.jwstudio.driveon.Prefs
+import kr.jwstudio.driveon.Remote
 import java.text.SimpleDateFormat
 import java.util.Locale
 

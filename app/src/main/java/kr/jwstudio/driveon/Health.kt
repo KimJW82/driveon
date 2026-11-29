@@ -1,4 +1,4 @@
-package com.jw.driveon
+package kr.jwstudio.driveon
 
 import android.app.KeyguardManager
 import android.content.Context

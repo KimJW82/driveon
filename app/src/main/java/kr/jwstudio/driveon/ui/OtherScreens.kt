@@ -1,4 +1,4 @@
-package com.jw.driveon.ui
+package kr.jwstudio.driveon.ui
 
 import android.content.Intent
 import android.net.Uri
@@ -42,9 +42,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jw.driveon.Engine
-import com.jw.driveon.Perms
-import com.jw.driveon.Prefs
+import kr.jwstudio.driveon.Engine
+import kr.jwstudio.driveon.Perms
+import kr.jwstudio.driveon.Prefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -82,15 +82,15 @@ fun SettingsScreen(store: Store, back: () -> Unit, go: (String) -> Unit) {
             }
             if (!acc) Text("'켰던 앱만 깔끔하게 끄기' 허용이 꺼져 있어 지금은 홈 화면으로만 보내요.", style = T.small, color = P.wait,
                 modifier = Modifier.padding(start = 4.dp, top = 10.dp).clickable { go("perms") })
-            val pro = rememberPlan().let { com.jw.driveon.License.pro(c) }
-            GroupLabel("운전 편의", extra = { Pill(if (pro && !com.jw.driveon.License.lifetime(c)) "체험 중 무료" else "평생 이용권", "pro") })
+            val pro = rememberPlan().let { kr.jwstudio.driveon.License.pro(c) }
+            GroupLabel("운전 편의", extra = { Pill(if (pro && !kr.jwstudio.driveon.License.lifetime(c)) "체험 중 무료" else "평생 이용권", "pro") })
             val enablePark0 = rememberParkingEnabler(store)
             val enablePark = { if (pro) enablePark0() else go("paywall") }
             Card {
                 Row64("자주 가는 곳", if (!pro) "평생 이용권으로 쓸 수 있어요" else if (store.home != null || store.work != null || store.favorites.isNotEmpty()) "탈 때 집·회사·즐겨찾기 중 고르기" else "탈 때 목적지를 한 번에 고르기", trailing = { Chev() }, onClick = { go(if (pro) "routes" else "paywall") })
                 Divider()
-                Row64("내리면 주차 위치 저장", if (store.parkingOn && com.jw.driveon.Parking.ready(c)) "켜짐" else "위치 '항상 허용'이 필요해요",
-                    trailing = { Toggle(pro && store.parkingOn && com.jw.driveon.Parking.ready(c)) { v -> if (v) enablePark() else store.setParkingOn(false) } })
+                Row64("내리면 주차 위치 저장", if (store.parkingOn && kr.jwstudio.driveon.Parking.ready(c)) "켜짐" else "위치 '항상 허용'이 필요해요",
+                    trailing = { Toggle(pro && store.parkingOn && kr.jwstudio.driveon.Parking.ready(c)) { v -> if (v) enablePark() else store.setParkingOn(false) } })
                 Divider()
                 Row64("내리면 화면 끄기", if (acc) "앱을 끈 뒤 화면을 잠가요" else "접근성 허용이 필요해요", trailing = { Toggle(pro && store.screenOff) { if (pro) store.setScreenOff(it) else go("paywall") } })
             }

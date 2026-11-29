@@ -1,4 +1,4 @@
-package com.jw.driveon.ui
+package kr.jwstudio.driveon.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -27,9 +27,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.jw.driveon.DriveService
-import com.jw.driveon.Notifs
-import com.jw.driveon.Perms
+import kr.jwstudio.driveon.DriveService
+import kr.jwstudio.driveon.Notifs
+import kr.jwstudio.driveon.Perms
 
 /** 화면 이동: 간단한 스택 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,10 +54,10 @@ fun App() {
     }
     BackHandler(enabled = stack.size > 1) { back() }
     // 알림에서 특정 화면으로
-    val req by com.jw.driveon.MainActivity.openScreen.collectAsState()
+    val req by kr.jwstudio.driveon.MainActivity.openScreen.collectAsState()
     androidx.compose.runtime.LaunchedEffect(req) {
         val r = req ?: return@LaunchedEffect
-        com.jw.driveon.MainActivity.openScreen.value = null
+        kr.jwstudio.driveon.MainActivity.openScreen.value = null
         if (store.onboarded) { if (r == "main") reset("main") else { reset("main"); go(r) } }
     }
 
@@ -88,9 +88,9 @@ fun App() {
                 "apps" -> EditScreen("켤 앱", ::back) {
                     rememberPlan()
                     AppsContent(store, onPickNav = { go("pick-nav") }, onAddExtra = {
-                        if (!com.jw.driveon.License.pro(c) && store.extras.isNotEmpty()) go("paywall") else go("pick-extra")
+                        if (!kr.jwstudio.driveon.License.pro(c) && store.extras.isNotEmpty()) go("paywall") else go("pick-extra")
                     })
-                    if (!com.jw.driveon.License.pro(c) && store.extras.size > 1)
+                    if (!kr.jwstudio.driveon.License.pro(c) && store.extras.size > 1)
                         Text("무료로는 같이 켤 앱 1개(맨 위)만 켜요. 평생 이용권이면 모두 켜요.", style = T.small, color = P.wait, modifier = androidx.compose.ui.Modifier.padding(start = 4.dp, top = 10.dp))
                 }
                 "cond" -> EditScreen("켜는 조건", ::back) { CondContent(store) }

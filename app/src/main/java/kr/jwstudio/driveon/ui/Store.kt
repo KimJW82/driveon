@@ -1,4 +1,4 @@
-package com.jw.driveon.ui
+package kr.jwstudio.driveon.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -29,8 +29,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
-import com.jw.driveon.Engine
-import com.jw.driveon.Prefs
+import kr.jwstudio.driveon.Engine
+import kr.jwstudio.driveon.Prefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

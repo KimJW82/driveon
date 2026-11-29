@@ -1,4 +1,4 @@
-package com.jw.driveon.ui
+package kr.jwstudio.driveon.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -44,7 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jw.driveon.R
+import kr.jwstudio.driveon.R
 
 /** 디자인 토큰 (기획안 ui-plan-v2 그대로) */
 data class Palette(

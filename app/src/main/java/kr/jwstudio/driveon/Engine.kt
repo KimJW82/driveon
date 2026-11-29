@@ -1,4 +1,4 @@
-package com.jw.driveon
+package kr.jwstudio.driveon
 
 import android.app.ActivityManager
 import android.app.AlarmManager

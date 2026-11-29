@@ -1,4 +1,4 @@
-package com.jw.driveon.ui
+package kr.jwstudio.driveon.ui
 
 import android.Manifest
 import android.os.Build
@@ -49,14 +49,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jw.driveon.DriveService
-import com.jw.driveon.DriveState
-import com.jw.driveon.Engine
-import com.jw.driveon.Perm
-import com.jw.driveon.Perms
-import com.jw.driveon.Prefs
-import com.jw.driveon.eul
-import com.jw.driveon.ig
+import kr.jwstudio.driveon.DriveService
+import kr.jwstudio.driveon.DriveState
+import kr.jwstudio.driveon.Engine
+import kr.jwstudio.driveon.Perm
+import kr.jwstudio.driveon.Perms
+import kr.jwstudio.driveon.Prefs
+import kr.jwstudio.driveon.eul
+import kr.jwstudio.driveon.ig
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -77,7 +77,7 @@ fun MainScreen(store: Store, go: (String) -> Unit, showGuide: () -> Unit) {
     val plan = rememberPlan()
     val mode = when {
         missing.isNotEmpty() && store.enabled -> "err"
-        plan == com.jw.driveon.License.Plan.Expired && state == DriveState.Idle -> "expired"
+        plan == kr.jwstudio.driveon.License.Plan.Expired && state == DriveState.Idle -> "expired"
         !store.enabled -> "off"
         state is DriveState.Closing -> "wait"
         state is DriveState.Parked -> "park"
@@ -222,22 +222,22 @@ private fun ParkingCard(store: Store, mode: String, go: (String) -> Unit) {
     @Suppress("UNUSED_VARIABLE") val t = store.permTick
     val enable0 = rememberParkingEnabler(store)
     rememberPlan()
-    val pro = com.jw.driveon.License.pro(c)
+    val pro = kr.jwstudio.driveon.License.pro(c)
     val enable = { if (pro) enable0() else go("paywall") }
     if (mode == "drive" || mode == "wait") return
     val p = remember(mode, t) { Prefs.parking(c) }
-    GroupLabel("주차 위치", extra = { Pill(if (pro && !com.jw.driveon.License.lifetime(c)) "체험 중 무료" else "평생 이용권", "pro") })
+    GroupLabel("주차 위치", extra = { Pill(if (pro && !kr.jwstudio.driveon.License.lifetime(c)) "체험 중 무료" else "평생 이용권", "pro") })
     Card {
         if (!pro && p == null) {
             Row64("내리면 주차 위치 저장하기", "평생 이용권으로 쓸 수 있어요", onClick = enable, trailing = { SmallBtn("보기") { enable() } })
-        } else if (!store.parkingOn || !com.jw.driveon.Parking.ready(c)) {
+        } else if (!store.parkingOn || !kr.jwstudio.driveon.Parking.ready(c)) {
             Row64("내리면 주차 위치 저장하기", "\"어디 댔더라?\" 걱정 끝", onClick = enable, trailing = { SmallBtn("켜기") { enable() } })
         } else if (p == null) {
             Row64("다음에 내릴 때 저장할게요", "충전기를 빼거나 차 블루투스가 끊기면 저장해요")
         } else {
             Row64("${dayLabel(p.third)} ${hm(p.third)}에 주차", "눌러서 지도에서 보기", onClick = {
-                try { c.startActivity(com.jw.driveon.Parking.viewIntent(c, p.first, p.second)) } catch (_: Exception) {}
-            }, trailing = { SmallBtn("지도") { try { c.startActivity(com.jw.driveon.Parking.viewIntent(c, p.first, p.second)) } catch (_: Exception) {} } })
+                try { c.startActivity(kr.jwstudio.driveon.Parking.viewIntent(c, p.first, p.second)) } catch (_: Exception) {}
+            }, trailing = { SmallBtn("지도") { try { c.startActivity(kr.jwstudio.driveon.Parking.viewIntent(c, p.first, p.second)) } catch (_: Exception) {} } })
         }
     }
 }

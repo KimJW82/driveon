@@ -1,4 +1,4 @@
-package com.jw.driveon.ui
+package kr.jwstudio.driveon.ui
 
 import android.Manifest
 import android.os.Build
@@ -34,8 +34,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jw.driveon.Perm
-import com.jw.driveon.Perms
+import kr.jwstudio.driveon.Perm
+import kr.jwstudio.driveon.Perms
 
 /** 1단계: 켤 앱 (네비 1개 + 같이 켤 앱) */
 @Composable
@@ -173,7 +173,7 @@ fun ColumnScope.PermContent(store: Store) {
             },
             confirmButton = { TextButton(onClick = {
                 miui = null
-                com.jw.driveon.Prefs.setMiuiOpened(c, p.name)
+                kr.jwstudio.driveon.Prefs.setMiuiOpened(c, p.name)
                 Perms.settingsIntent(c, p)?.let { runCatching { c.startActivity(it) }.onFailure { c.startActivity(Perms.appDetails(c)) } }
             }) { Text("설정 열기", style = T.label.copy(fontSize = 15.sp), color = P.go) } },
             dismissButton = { TextButton(onClick = { miui = null }) { Text("나중에", style = T.label.copy(fontSize = 15.sp), color = P.muted) } },

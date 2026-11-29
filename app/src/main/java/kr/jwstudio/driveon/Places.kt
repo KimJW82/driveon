@@ -1,4 +1,4 @@
-package com.jw.driveon
+package kr.jwstudio.driveon
 
 import android.Manifest
 import android.content.Context
@@ -61,7 +61,7 @@ object Parking {
     }
 
     private fun nmapPlace(lat: Double, lng: Double) =
-        "nmap://place?lat=$lat&lng=$lng&name=${Uri.encode("주차 위치")}&appname=com.jw.driveon" to "com.nhn.android.nmap"
+        "nmap://place?lat=$lat&lng=$lng&name=${Uri.encode("주차 위치")}&appname=kr.jwstudio.driveon" to "com.nhn.android.nmap"
 
     /** 지도 앱에서 주차 위치 보기: 쓰는 네비 앱 → 카카오맵 → 기본 지도 순 (앱 고르기 창이 뜨지 않게) */
     fun viewIntent(c: Context, lat: Double, lng: Double): Intent {
@@ -99,7 +99,7 @@ object Routes {
         if (c != null && Remote.routeOff(c, pkg)) return null
         val n = URLEncoder.encode(name, "UTF-8")
         val uri = when (pkg) {
-            "com.nhn.android.nmap" -> "nmap://navigation?dlat=$lat&dlng=$lng&dname=$n&appname=com.jw.driveon"
+            "com.nhn.android.nmap" -> "nmap://navigation?dlat=$lat&dlng=$lng&dname=$n&appname=kr.jwstudio.driveon"
             "com.skt.tmap.ku" -> "tmap://route?goalname=$n&goalx=$lng&goaly=$lat"
             "net.daum.android.map" -> "kakaomap://route?ep=$lat,$lng&by=CAR"
             // 카카오내비: 표준 geo 링크로 경로 화면(3초 뒤 자동 안내) — SDK 키 불필요

@@ -1,4 +1,4 @@
-package com.jw.driveon
+package kr.jwstudio.driveon
 
 import android.animation.ObjectAnimator
 import android.os.Bundle
@@ -11,8 +11,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.jw.driveon.ui.App
-import com.jw.driveon.ui.DriveOnTheme
+import kr.jwstudio.driveon.ui.App
+import kr.jwstudio.driveon.ui.DriveOnTheme
 
 class MainActivity : ComponentActivity() {
     companion object {

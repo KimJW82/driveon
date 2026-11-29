@@ -1,4 +1,4 @@
-package com.jw.driveon
+package kr.jwstudio.driveon
 
 import android.app.Service
 import android.bluetooth.BluetoothDevice
@@ -87,9 +87,9 @@ class DriveService : Service() {
 /** 알림 버튼: 계속 켜 두기 / 지금 끄기 */
 class ActionReceiver : BroadcastReceiver() {
     companion object {
-        const val KEEP = "com.jw.driveon.KEEP"
-        const val CLOSE = "com.jw.driveon.CLOSE"
-        const val PARK_END = "com.jw.driveon.PARK_END"
+        const val KEEP = "kr.jwstudio.driveon.KEEP"
+        const val CLOSE = "kr.jwstudio.driveon.CLOSE"
+        const val PARK_END = "kr.jwstudio.driveon.PARK_END"
     }
     override fun onReceive(c: Context, i: Intent) {
         when (i.action) {

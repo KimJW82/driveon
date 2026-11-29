@@ -1,4 +1,4 @@
-package com.jw.driveon.ui
+package kr.jwstudio.driveon.ui
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -38,10 +38,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jw.driveon.DriveService
-import com.jw.driveon.DriveState
-import com.jw.driveon.Engine
-import com.jw.driveon.ig
+import kr.jwstudio.driveon.DriveService
+import kr.jwstudio.driveon.DriveState
+import kr.jwstudio.driveon.Engine
+import kr.jwstudio.driveon.ig
 
 /** 첫 설정 화면 공통 틀: 위 단계 표시, 가운데 스크롤 내용, 아래 고정 버튼 */
 @Composable

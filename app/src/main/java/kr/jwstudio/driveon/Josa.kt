@@ -1,4 +1,4 @@
-package com.jw.driveon
+package kr.jwstudio.driveon
 
 /** 한국어 조사: 받침 있으면 a, 없으면 b */
 private fun hasBatchim(w: String): Boolean {

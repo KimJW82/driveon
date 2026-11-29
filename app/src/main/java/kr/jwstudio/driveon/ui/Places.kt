@@ -1,4 +1,4 @@
-package com.jw.driveon.ui
+package kr.jwstudio.driveon.ui
 
 import android.Manifest
 import android.content.Intent
@@ -42,11 +42,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jw.driveon.Engine
-import com.jw.driveon.Parking
-import com.jw.driveon.Routes
-import com.jw.driveon.eun
-import com.jw.driveon.ro
+import kr.jwstudio.driveon.Engine
+import kr.jwstudio.driveon.Parking
+import kr.jwstudio.driveon.Routes
+import kr.jwstudio.driveon.eun
+import kr.jwstudio.driveon.ro
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

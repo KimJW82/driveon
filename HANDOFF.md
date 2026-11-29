@@ -5,7 +5,7 @@
 ## 빌드·설치
 - `JAVA_HOME=C:/Android/jdk-21 ANDROID_HOME=C:/Android/Sdk ./gradlew.bat assembleDebug --no-daemon -q`
 - `adb install -r app/build/outputs/apk/debug/app-debug.apk`
-- 순수 Kotlin + 플랫폼 View (androidx 없음). AGP 8.13.0, Kotlin 2.2.20, compile/target 36, minSdk 24. 패키지명 `com.jw.driveon` (이름은 임시).
+- 순수 Kotlin + 플랫폼 View (androidx 없음). AGP 8.13.0, Kotlin 2.2.20, compile/target 36, minSdk 24. 패키지명 `kr.jwstudio.driveon` (이름은 임시).
 
 ## 구조
 - `DriveService` 상주 서비스(FGS connectedDevice): POWER_CONNECTED/DISCONNECTED, ACL_CONNECTED/DISCONNECTED를 동적 등록
@@ -96,7 +96,7 @@
 - Perms: MIUI_BG/MIUI_AUTO 필수 허용(샤오미·레드미·POCO만), AppOpsManager.checkOpNoThrow 리플렉션으로 상태 읽음(POCO에서 동작 확인). 누르면 단계 안내 다이얼로그 → BG=PermissionsEditorActivity, AUTO=AutoStartManagementActivity(앱 정보에는 자동 시작 스위치 없음).
 - Engine: 닫기 대기 중 PARTIAL wakelock, 정차 종료는 AlarmManager(ActionReceiver.PARK_END)+Handler 이중, resume 시 killAt 지났으면 정리 후 새 출발.
 - '네비 없이 쓰기'(Prefs.no_nav): 고른 앱만 켜고 마지막 앱이 맨 앞. appsReady()로 1단계 진행 조건.
-- 테스트: POCO는 adb input 불가(INJECT_EVENTS) → 탭은 사용자. adb로 `appops set com.jw.driveon 10021 allow` 가능.
+- 테스트: POCO는 adb input 불가(INJECT_EVENTS) → 탭은 사용자. adb로 `appops set kr.jwstudio.driveon 10021 allow` 가능.
 - 설치: 갤럭시(USB R3CTC06S7CJ, Wi-Fi가 192.168.219.x로 바뀌어 무선 adb 불가)·POCO 0.4.1, LG는 0.4.0.
 - 원격 스위치 저장소 생성: https://github.com/KimJW82/driveon-config (public, main/driveon.json, raw URL 200 확인 — release CONFIG_URL과 일치). 값 바꿀 때는 이 저장소만 커밋.
 - AdMob(2026-11-15): 앱 ca-app-pub-2642063924524064~6514053328, 배너 /8019861639(driveon_banner_idle), 보상형 /2055933560(driveon_reward_7days, 리워드 7 days). build.gradle: defaultConfig=실제 ID(release), debug=구글 테스트 ID. 빌드 확인 완료. AdMob 계정 승인 메일 수신(2026-11-16). 앱 검토는 Play 출시 후 스토어 연결 필요. 지급 정보는 수석님 입력.
