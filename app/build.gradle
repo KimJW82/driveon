@@ -9,8 +9,8 @@ android {
         applicationId 'kr.jwstudio.driveon'
         minSdk 24
         targetSdk 36
-        versionCode 5
-        versionName '0.4.1'
+        versionCode 6
+        versionName '0.4.2'
         // 원격 설정 (긴급 끄기 스위치). 출시 전 실제 주소로 바꿀 것
         buildConfigField 'String', 'CONFIG_URL', '"https://raw.githubusercontent.com/KimJW82/driveon-config/main/driveon.json"'
         // AdMob 실제 ID (수석님 계정, 앱 '드라이브온' 2026-11-15 생성) — 출시(release) 빌드에만 쓰임

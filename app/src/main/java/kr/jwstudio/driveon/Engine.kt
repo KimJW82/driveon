@@ -296,7 +296,7 @@ object Engine {
             startApp(c, pkg); return
         }
         val where = when (kind) { "work" -> "회사"; "home" -> "집"; else -> name }
-        try { c.startActivity(i); Prefs.log(c, "→ ${appLabel(c, pkg)}: $where 길안내 시작") }
+        try { launcher(c).startActivity(i); Prefs.log(c, "→ ${appLabel(c, pkg)}: $where 길안내 시작") }
         catch (e: Exception) { Prefs.log(c, "→ 길안내 실패(${e.javaClass.simpleName}), 그냥 실행"); startApp(c, pkg) }
     }
 
@@ -305,13 +305,20 @@ object Engine {
         val i = c.packageManager.getLaunchIntentForPackage(pkg) ?: return
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         i.removeFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        try { c.startActivity(i); Prefs.log(c, "→ ${appLabel(c, pkg)} 이어서 표시") } catch (_: Exception) {}
+        try { launcher(c).startActivity(i); Prefs.log(c, "→ ${appLabel(c, pkg)} 이어서 표시") } catch (_: Exception) {}
     }
+
+    /**
+     * 앱 실행은 가능하면 접근성 서비스 쪽에서 띄운다.
+     * Android 15+(샤오미 HyperOS 등)는 '다른 앱 위에 표시' 허용만으로는 뒤에서 화면을 못 띄우는 경우가 있는데,
+     * 시스템이 붙잡고 있는 접근성 서비스는 예외로 허용된다.
+     */
+    private fun launcher(c: Context): Context = CloseAccessibilityService.instance ?: c
 
     fun startApp(c: Context, pkg: String) {
         val i = c.packageManager.getLaunchIntentForPackage(pkg) ?: return
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try { c.startActivity(i); Prefs.log(c, "→ ${appLabel(c, pkg)} 실행") }
+        try { launcher(c).startActivity(i); Prefs.log(c, "→ ${appLabel(c, pkg)} 실행") }
         catch (e: Exception) { Prefs.log(c, "→ ${appLabel(c, pkg)} 실행 실패: ${e.javaClass.simpleName}") }
     }
 

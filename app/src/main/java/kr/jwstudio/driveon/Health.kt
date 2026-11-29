@@ -2,6 +2,8 @@ package kr.jwstudio.driveon
 
 import android.app.KeyguardManager
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 
 /**
  * 실패 감지: 앱 켜기·끄기가 실제로 됐는지 확인하고, 안 됐으면 사용자에게 알리고 기록한다.
@@ -34,12 +36,21 @@ object Health {
      * 네비를 켠 뒤 화면 맨 앞이 네비인지 확인 (접근성이 켜져 있고 잠금 화면이 아닐 때만).
      * 잠금 화면 뒤에서 기다리는 경우는 실패가 아니다.
      */
-    fun checkLaunch(c: Context, nav: String) {
+    fun checkLaunch(c: Context, nav: String, retried: Boolean = false) {
         val acc = CloseAccessibilityService.instance ?: return
         val km = c.getSystemService(KeyguardManager::class.java)
         if (km?.isKeyguardLocked == true) return
         val top = try { acc.rootInActiveWindow?.packageName?.toString() } catch (_: Exception) { null } ?: return
         if (top == nav || top == c.packageName) { ok(c); return }
+        // 유선 충전 직후엔 충전 애니메이션(시스템 UI)·런처가 앞을 가로채는 일이 있어 한 번 더 앞으로 가져온다
+        if (!retried) {
+            Prefs.log(c, "→ ${Engine.appLabel(c, nav)}이(가) 앞에 안 떠서 다시 시도 (맨 앞: ${Engine.appLabel(c, top)})")
+            Engine.bringToFront(c, nav)
+            Handler(Looper.getMainLooper()).postDelayed({
+                if (Engine.state.value is DriveState.Driving) checkLaunch(c, nav, retried = true)
+            }, 3000)
+            return
+        }
         fail(c, "${Engine.appLabel(c, nav)} 켜기 (맨 앞: ${Engine.appLabel(c, top)})")
         Notifs.showLaunchFail(c, nav)
     }
