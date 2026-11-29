@@ -108,4 +108,5 @@
 - 통신판매업: 등록 완료·등록면허세 납부 완료(수석님 확인). 신고번호·신고증 PDF 아직 미기록 → 정부24 나의서비스에서 출력·저장.
 - D-U-N-S: 2026-11-16 Apple 개발자 무료 경로(developer.apple.com/enroll/duns-lookup, Apple ID lunasea4u@gmail.com)로 신청 완료 → "being processed", D&B 확인 메일 대기(최대 30일). 입력값: JW STUDIO / 804-ho, 1001-dong, 142 Sucheong-ro, Osan-si, Gyeonggi-do 18108 / +82 1026756871 / JIWON KIM / lunasea4u@gmail.com — Play 결제 프로필도 글자 그대로 맞출 것.
   - 11-23 반려(Case 11291405, "Required documents not provided" — 영문 사업자등록증명 요구). 같은 날 support.dnb.com/?CUST=APPLEDEV → Create New DUNS로 재신청, 영문 사업자등록증명(홈택스 발급번호 9070-362-5897-979, D:\★FILE\Code\04 드라이브온\영문사업자등록증명_JWSTUDIO_261123.pdf) 첨부 → **Case #35034075** 접수(7~14영업일). 주소는 증명서 표기 따라 Street "142 Sucheong-ro" / Line2 "804-ho, 1001-dong". 진행 확인은 같은 사이트 Case Status Report.
+- 11-29 결정: **차곡과 같이 출시**(같은 조직 계정·결제 프로필). 드라이브온은 Kotlin 0.4.x로 출시, Flutter 이전은 출시 뒤(PRD 방침). 0.4.2: 앱 실행을 접근성 컨텍스트로 + 앞에 안 뜨면 1회 재시도(POCO 유선충전 시 시스템UI/런처가 앞 가로챔). POCO 테스트폰은 아직 옛 ID com.jw.driveon(체험기간 11-29 재설정).
 - 남은 것: 홈택스 사업자등록증 PDF 저장, D-U-N-S 번호 수령, AdSense 한국 세금정보, Play Console 조직 계정, 출시 서명키·AAB.
