@@ -13,12 +13,12 @@ import android.provider.Settings
 /** 필요한 허용 목록과 상태 */
 enum class Perm(val title: String, val why: String, val required: Boolean) {
     OVERLAY("다른 앱 위에 표시", "화면이 꺼져 있어도 앱을 띄워요", true),
-    BATTERY("배터리 사용 제한 없음", "폰이 주행스위치를 잠재우지 않게 해요", true),
+    BATTERY("배터리 사용 제한 없음", "폰이 DriveSwitch를 잠재우지 않게 해요", true),
     NOTIFY("알림", "대기 중임을 상단에 작게 표시해요", true),
     /** 샤오미·레드미·POCO 전용: 없으면 화면 밖에서 네비를 못 띄움 */
     MIUI_BG("백그라운드에서 새 창 표시", "샤오미폰 · 화면이 꺼져 있어도 네비를 띄워요", true),
-    /** 샤오미 전용: 없으면 폰이 주행스위치를 멈춰 끄기가 안 됨 */
-    MIUI_AUTO("자동 시작", "샤오미폰 · 폰이 주행스위치를 멈추지 않게 해요", true),
+    /** 샤오미 전용: 없으면 폰이 DriveSwitch를 멈춰 끄기가 안 됨 */
+    MIUI_AUTO("자동 시작", "샤오미폰 · 폰이 DriveSwitch를 멈추지 않게 해요", true),
     ACCESS("켰던 앱만 깔끔하게 끄기", "접근성 권한 · 화면 내용은 저장하지 않아요", false);
 }
 

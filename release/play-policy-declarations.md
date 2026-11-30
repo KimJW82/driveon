@@ -1,4 +1,4 @@
-# 주행스위치 — Play Console 정책 신고 초안 (2026-11-29)
+# DriveSwitch — Play Console 정책 신고 초안 (2026-11-29)
 
 > 근거: 앱 소스(Manifest, Engine, CloseAccessibilityService, Places, Ads, Billing) 직접 확인.
 > 제출 직전에 Play Console 화면의 최신 문항·Google SDK 데이터 공개 문서로 다시 대조할 것(문항이 자주 바뀜).
@@ -8,7 +8,7 @@
 - 앱 안 명시적 고지: 있음 (`SetupParts.kt` 「접근성 권한 사용 안내」 → 「동의하고 켜기」/「나중에」). 설정 화면으로 보내기 전에 표시됨 ✅
 - 신고서 「이 기능이 필요한 이유」 (한국어/영어):
 
-> 주행스위치는 사용자가 차에서 내리면(충전기·차량 블루투스 연결 해제) 앱이 직접 켰던 네비게이션 등 앱을 자동으로 닫는 것이 핵심 기능입니다. Android에는 다른 앱의 작업을 닫는 공개 API가 없어, 접근성 서비스로 ① 최근 앱 화면을 열고 ② 앱이 켰던 앱의 카드만 찾아 닫고 ③ 사용자가 켠 경우 화면을 잠급니다. 또 네비가 실제로 맨 앞에 떴는지 확인하려고 맨 앞 창의 패키지 이름만 읽습니다. 화면의 글·입력 내용은 수집·저장·전송하지 않습니다.
+> DriveSwitch는 사용자가 차에서 내리면(충전기·차량 블루투스 연결 해제) 앱이 직접 켰던 네비게이션 등 앱을 자동으로 닫는 것이 핵심 기능입니다. Android에는 다른 앱의 작업을 닫는 공개 API가 없어, 접근성 서비스로 ① 최근 앱 화면을 열고 ② 앱이 켰던 앱의 카드만 찾아 닫고 ③ 사용자가 켠 경우 화면을 잠급니다. 또 네비가 실제로 맨 앞에 떴는지 확인하려고 맨 앞 창의 패키지 이름만 읽습니다. 화면의 글·입력 내용은 수집·저장·전송하지 않습니다.
 
 > DriveSwitch automatically closes the apps it launched (e.g., navigation) when the user leaves the car (charger or car Bluetooth disconnected). Android has no public API to close another app's task, so the AccessibilityService (1) opens the Recents screen, (2) finds and dismisses only the cards of apps DriveSwitch launched, and (3) optionally locks the screen if the user enabled it. It also reads only the package name of the foreground window to confirm the navigation app came to the front. No on-screen text or user input is collected, stored, or transmitted.
 

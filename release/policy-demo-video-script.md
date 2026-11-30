@@ -1,4 +1,4 @@
-# 주행스위치 — 권한 시연 영상 대본 (Play 신고용, 2026-11-29)
+# DriveSwitch — 권한 시연 영상 대본 (Play 신고용, 2026-11-29)
 
 - 길이: 1분 30초 안팎, 화면 녹화 1편(유튜브 「일부 공개」로 올려 링크 제출)
 - 촬영 폰: 갤럭시 S23 Ultra(화면 녹화 + 충전 케이블). 자막은 영어 한 줄 + 한국어
@@ -7,7 +7,7 @@
 | # | 시간 | 화면 | 자막(영어) |
 |---|---|---|---|
 | 1 | 0:00–0:10 | 앱 첫 화면 → 3단계 설정의 「접근성 권한 사용 안내」 대화상자 | DriveSwitch shows this disclosure before asking for Accessibility. |
-| 2 | 0:10–0:20 | 「동의하고 켜기」 → 시스템 접근성 설정에서 주행스위치 켜기 | The user turns it on only after consenting. |
+| 2 | 0:10–0:20 | 「동의하고 켜기」 → 시스템 접근성 설정에서 DriveSwitch 켜기 | The user turns it on only after consenting. |
 | 3 | 0:20–0:35 | 홈 화면 → 충전 케이블 연결 → 네이버 지도가 자동으로 뜸(상주 알림 보이게) | Plugging in the charger launches the navigation app. |
 | 4 | 0:35–0:40 | 일부러 다른 앱(예: 계산기) 하나 열어 둠 | Another app is left open to show it is not touched. |
 | 5 | 0:40–1:00 | 케이블 분리 → 10초 카운트다운 알림 → 최근 앱 화면이 잠깐 열리고 네이버 지도 카드만 닫힘 → 계산기는 남음 | When unplugged, DriveSwitch uses Accessibility only to close the app it launched. |

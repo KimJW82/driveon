@@ -75,18 +75,18 @@ fun LogoMark(size: Dp, modifier: Modifier = Modifier, bob: Boolean = false) {
     }
 }
 
-/** 「주행스위치」 글자. animate=true면 한 자씩 올라오고 '스위치'가 켜진다 */
+/** 「DriveSwitch」 글자. animate=true면 한 자씩 올라오고 'Switch'가 켜진다 */
 @Composable
 fun Wordmark(fontSize: TextUnit = 20.sp, animate: Boolean = false) {
-    val letters = listOf("주", "행", "스", "위", "치")
+    val letters = "DriveSwitch".map { it.toString() }
     Row(verticalAlignment = Alignment.CenterVertically) {
         letters.forEachIndexed { i, ch ->
             val a = remember { Animatable(if (animate) 0f else 1f) }
-            LaunchedEffect(Unit) { if (animate) { kotlinx.coroutines.delay(60L * i); a.animateTo(1f, tween(380, easing = FastOutSlowInEasing)) } }
+            LaunchedEffect(Unit) { if (animate) { kotlinx.coroutines.delay(35L * i); a.animateTo(1f, tween(380, easing = FastOutSlowInEasing)) } }
             Text(
                 ch,
-                style = T.title.copy(fontSize = fontSize, letterSpacing = (-0.6).sp),
-                color = if (i >= 2) P.go else P.ink,
+                style = T.title.copy(fontSize = fontSize, letterSpacing = (-0.3).sp),
+                color = if (i >= 5) P.go else P.ink,
                 modifier = Modifier.graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 14.dp.toPx() },
             )
         }
