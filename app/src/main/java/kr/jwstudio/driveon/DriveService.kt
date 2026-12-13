@@ -8,7 +8,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.os.SystemClock
 
 /** 충전·블루투스 연결을 계속 감시하는 상주 서비스 */
 class DriveService : Service() {
@@ -32,7 +35,8 @@ class DriveService : Service() {
         override fun onReceive(c: Context, i: Intent) {
             when (i.action) {
                 Intent.ACTION_POWER_CONNECTED -> { Engine.charging = true; if (Prefs.useCharge(c)) Engine.onTrigger(c, "충전", true) }
-                Intent.ACTION_POWER_DISCONNECTED -> { Engine.charging = false; if (Prefs.useCharge(c)) Engine.onTrigger(c, "충전", false) }
+                Intent.ACTION_POWER_DISCONNECTED -> { Engine.charging = false; unpluggedAt = SystemClock.elapsedRealtime(); if (Prefs.useCharge(c)) Engine.onTrigger(c, "충전", false) }
+                Intent.ACTION_BATTERY_CHANGED, Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> { reconcile(c); return }
                 BluetoothDevice.ACTION_ACL_CONNECTED, BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
                     val on = i.action == BluetoothDevice.ACTION_ACL_CONNECTED
                     val dev: BluetoothDevice? = if (Build.VERSION.SDK_INT >= 33)
@@ -49,6 +53,36 @@ class DriveService : Service() {
         }
     }
 
+    private val h = Handler(Looper.getMainLooper())
+    private var unpluggedAt = 0L
+
+    /**
+     * 충전 신호를 놓쳤을 때 바로잡기.
+     * 샤오미 HyperOS 등은 앱을 잠시 얼려 두어 충전 연결·해제 방송이 늦거나 빠진다
+     * → 실제 충전 상태와 기억한 상태가 다르면 그때 처리한다.
+     */
+    private fun reconcile(c: Context) {
+        if (!Prefs.useCharge(c)) return
+        val known = Engine.charging ?: return
+        val real = Engine.isCharging(c)
+        if (real == known) return
+        // 삼성: 뺀 직후 잠깐 '충전 중'으로 남음 → 뺀 지 15초 안의 '충전 중'은 믿지 않음
+        if (real && SystemClock.elapsedRealtime() - unpluggedAt < 15_000L) return
+        Engine.charging = real
+        if (!real) unpluggedAt = SystemClock.elapsedRealtime()
+        Prefs.log(c, "충전 ${if (real) "연결" else "해제"} 신호를 놓쳐 다시 확인함")
+        Engine.onTrigger(c, "충전", real)
+        Notifs.refreshRunning(c)
+    }
+
+    /** 운행 중에는 30초마다 한 번 더 확인 (신호가 빠져도 30초 안에 처리) */
+    private val tick = object : Runnable {
+        override fun run() {
+            if (Engine.state.value !is DriveState.Idle) reconcile(this@DriveService)
+            h.postDelayed(this, 30_000L)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         Notifs.ensureChannels(this)
@@ -61,11 +95,15 @@ class DriveService : Service() {
             addAction(Intent.ACTION_POWER_DISCONNECTED)
             addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
             addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+            addAction(Intent.ACTION_BATTERY_CHANGED)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
         }
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, f, RECEIVER_EXPORTED) else registerReceiver(receiver, f)
         running = true
         Engine.charging = Engine.isCharging(this)
         Prefs.log(this, "감시 시작 (충전 중: ${if (Engine.charging == true) "예" else "아니오"})")
+        h.postDelayed(tick, 30_000L)
         if (Perms.missingRequired(this).isNotEmpty()) Notifs.showProblem(this) else Notifs.clearProblem(this)
     }
 
@@ -76,6 +114,7 @@ class DriveService : Service() {
 
     override fun onDestroy() {
         running = false
+        h.removeCallbacks(tick)
         try { unregisterReceiver(receiver) } catch (_: Exception) {}
         Prefs.log(this, "감시 중지")
         super.onDestroy()
