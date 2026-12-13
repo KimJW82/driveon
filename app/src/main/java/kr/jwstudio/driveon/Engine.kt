@@ -171,8 +171,11 @@ object Engine {
             h.postDelayed({ launchApps(c) }, 1500)
             return
         }
-        Prefs.setPausedAt(c, 0L)
-        _state.value = DriveState.Driving(Prefs.drivingSince(c), Prefs.drivingSource(c))
+        // 정차 전까지를 한 번의 운행으로 마감하고 새로 시작 → 정차한 시간은 주행시간에 안 들어감
+        val src = Prefs.drivingSource(c).ifEmpty { "충전" }
+        Prefs.endTrip(c)
+        Prefs.startTrip(c, src)
+        _state.value = DriveState.Driving(Prefs.drivingSince(c), src)
         Prefs.log(c, "→ 다시 탐: 하던 안내를 이어서 (${(System.currentTimeMillis() - s.since) / 60_000}분 정차)")
         (Prefs.navPkg(c) ?: Prefs.launched(c).lastOrNull())?.let { bringToFront(c, it) }
         Notifs.refreshRunning(c)
