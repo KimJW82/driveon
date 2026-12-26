@@ -130,7 +130,9 @@
 - 샤오미·안드로이드 9 이하는 카드 찾을 때 옆으로 밀지 않음(다른 앱이 닫힐 위험) → ACTION_SCROLL_FORWARD만.
 - 끌 때 폰이 잠겨 있으면 `pending_close` 저장 → 잠금 풀 때(USER_PRESENT) 끔. 다시 타면 취소.
 - 충전 중에 폰이 켜지면 연결 방송이 안 옴(LG가 매일 이 경우) → 부팅 10분 안에 한 번 '충전 연결'로 처리(접근성 연결 또는 BOOT_COMPLETED 중 빠른 쪽). 에뮬레이터 재부팅으로 확인.
-- 설치: POCO·LG 모두 0.4.8-owner. LG는 옛 0.4.0에서 올라와 접근성 구성요소 이름이 바뀌어 adb로 다시 켬(LG는 `settings put secure` 가능). LG는 광고 연장이 12/16에 끝나 있었음. 백업 out/lg-backup-1226.
+- 설치: POCO·LG 모두 0.4.10-owner. LG는 옛 0.4.0에서 올라와 접근성 구성요소 이름이 바뀌어 adb로 다시 켬(LG는 `settings put secure` 가능). LG는 광고 연장이 12/16에 끝나 있었음. 백업 out/lg-backup-1226.
 - 끄기 시험은 `run-as com.jw.driveon am broadcast --user 0 -n com.jw.driveon/kr.jwstudio.driveon.ActionReceiver -a kr.jwstudio.driveon.CLOSE` (debuggable 빌드에서 adb로 바로 가능).
-- 미확인: POCO 카드 닫기 실제 동작(잠금 해제 대기), 갤럭시에서 바뀐 끄기 코드. 픽셀 에뮬레이터는 카드가 안 밀려 백그라운드 종료로 대신함.
+- 미확인: 갤럭시에서 바뀐 끄기 코드. 픽셀 에뮬레이터는 카드가 안 밀려 백그라운드 종료로 대신함.
 - adb가 LG를 못 잡을 때: 듣는 포트 없는 adb.exe가 남아 USB를 붙잡고 있는지 확인(ADB_TRACE=usb에서 Error 5).
+- 0.4.10: 접근성 노드 캐시 때문에 닫힌 카드가 계속 보이고 위치도 옛 값이던 문제 → 매번 clearCache()+refresh(freshRoot). 카드 폭이 화면 절반보다 좁으면(샤오미 두 줄 배열) 처음부터 옆으로 밀기. **POCO 실기기: 잠긴 채 끄기 예약 → 잠금 해제 → 네이버 지도만 한 번에 닫힘·프로세스 종료 확인.** LG도 0.4.10으로 켜기·끄기 재확인.
+- LG 설정은 네비=Google 지도, 같이 켤 앱=Car Scanner (0.4.0 때는 네비를 꼭 골라야 했음, 0.4.1부터 '네비 없이 쓰기' 가능).

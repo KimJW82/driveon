@@ -37,6 +37,12 @@ class CloseAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
     override fun onInterrupt() {}
 
+    /** 지금 화면 그대로 읽기: 시스템이 기억해 둔 옛 화면 정보를 지우고 가져온다 (안 지우면 닫힌 카드가 계속 보임) */
+    private fun freshRoot(): AccessibilityNodeInfo? {
+        if (Build.VERSION.SDK_INT >= 33) clearCache()
+        return rootInActiveWindow?.also { it.refresh() }
+    }
+
     fun goHome() { performGlobalAction(GLOBAL_ACTION_HOME) }
 
     fun lockScreen() {
@@ -48,13 +54,13 @@ class CloseAccessibilityService : AccessibilityService() {
     fun closeTasks(apps: List<Pair<String, String>>, done: () -> Unit) {
         val remaining = apps.toMutableList()
         performGlobalAction(GLOBAL_ACTION_RECENTS)
-        h.postDelayed({ step(remaining, 0, done) }, 900)
+        h.postDelayed({ step(remaining, 0, done) }, if (Perms.isXiaomi()) 1400 else 900)
     }
 
     /** tries: 같은 카드를 민 횟수 (위로 밀어 안 없어지면 옆으로 — 샤오미 세로 배열) */
-    private fun step(remaining: MutableList<Pair<String, String>>, scrolls: Int, done: () -> Unit, tries: Int = 0) {
+    private fun step(remaining: MutableList<Pair<String, String>>, scrolls: Int, done: () -> Unit, tries: Int = 0, last: String? = null) {
         if (remaining.isEmpty()) { Health.ok(this); finishRecents(done); return }
-        val root = rootInActiveWindow
+        val root = freshRoot()
         val labels = remaining.map { it.second }.toSet()
         val x = if (tries < 2) root?.let { findDismissButton(it, labels) } else null
         val card = if (x == null) root?.let { findCard(it, labels) } else null
@@ -63,12 +69,17 @@ class CloseAccessibilityService : AccessibilityService() {
             val (btn, label) = x
             btn.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             h.postDelayed({
-                if (rootInActiveWindow?.let { findDismissButton(it, setOf(label)) } == null) {
+                if (freshRoot()?.let { findDismissButton(it, setOf(label)) } == null) {
                     remaining.removeAll { it.second == label }
                     Prefs.log(this, "→ $label 닫음")
                     step(remaining, scrolls, done)
                 } else step(remaining, scrolls, done, tries + 1)
             }, 700)
+        } else if (card == null && last != null) {
+            // 방금 민 카드가 이제 안 보임 = 닫힘 (닫히는 애니메이션이 늦게 끝난 경우)
+            remaining.removeAll { it.second == last }
+            Prefs.log(this, "→ $last 닫음")
+            step(remaining, scrolls, done)
         } else if (card != null) {
             val (node, label) = card
             val r = Rect(); node.getBoundsInScreen(r)
@@ -77,16 +88,18 @@ class CloseAccessibilityService : AccessibilityService() {
             val after = {
                 h.postDelayed({
                     // 정말 없어졌는지 확인하고 나서 '닫음'으로 기록
-                    if (rootInActiveWindow?.let { findCard(it, setOf(label)) } == null) {
+                    if (freshRoot()?.let { findCard(it, setOf(label)) } == null) {
                         remaining.removeAll { it.second == label }
                         Prefs.log(this, "→ $label 닫음")
                         step(remaining, scrolls, done)
-                    } else if (tries < 2) step(remaining, scrolls, done, tries + 1)
+                    } else if (tries < 2) step(remaining, scrolls, done, tries + 1, label)
                     else giveUp(remaining, "카드가 밀리지 않음", done)
-                }, 700)
+                }, 1000)
                 Unit
             }
-            if (tries % 2 == 0) swipe(r.exactCenterX(), r.exactCenterY(), r.exactCenterX(), (r.top - r.height() * 0.2f).coerceAtLeast(10f), after = after)
+            // 카드가 화면 폭 절반보다 좁으면 두 줄 세로 배열(샤오미) → 옆으로 밀어야 닫힘, 위로 밀면 목록만 넘어감
+            val sideFirst = r.width() < dm.widthPixels * 0.5f && Perms.isXiaomi()
+            if ((tries % 2 == 0) != sideFirst) swipe(r.exactCenterX(), r.exactCenterY(), r.exactCenterX(), (r.top - r.height() * 0.2f).coerceAtLeast(10f), after = after)
             else swipe(r.exactCenterX(), r.exactCenterY(), if (r.exactCenterX() < dm.widthPixels / 2f) 5f else dm.widthPixels - 5f, r.exactCenterY(), after = after)
         } else if (scrolls < 3 && (Perms.isXiaomi() || Build.VERSION.SDK_INT <= 28)) {
             // 세로 배열(샤오미·LG)에서는 옆으로 밀면 다른 앱이 닫힐 수 있다 → 밀지 않고 화면이 뜨기를 기다리거나 목록만 넘김
@@ -117,7 +130,7 @@ class CloseAccessibilityService : AccessibilityService() {
             var p = t.parent
             repeat(3) {
                 val b = p?.let { firstById(it, "/dismiss_task") }
-                if (b != null) return b to l
+                if (b != null && b.refresh()) return b to l
                 p = p?.parent
             }
         }
@@ -154,7 +167,7 @@ class CloseAccessibilityService : AccessibilityService() {
                 // 샤오미 카드 이름은 "앱 이름,잠금 해제됨" / "앱 이름,잠김"
                 val miui = labels.firstOrNull { l -> desc.startsWith("$l,") }
                 val hit = miui ?: labels.firstOrNull { l -> desc == l || desc.startsWith("$l ") || desc.endsWith(" $l") }
-                if (hit != null) {
+                if (hit != null && n.refresh() && n.isVisibleToUser) {
                     val r = Rect(); n.getBoundsInScreen(r)
                     if (r.height() >= (if (miui != null) minH / 2 else minH) && r.width() > 40) return n to hit
                 }
@@ -182,7 +195,7 @@ class CloseAccessibilityService : AccessibilityService() {
     }
 
     private fun tryClearAll(attempt: Int, done: () -> Unit) {
-        val root = rootInActiveWindow
+        val root = freshRoot()
         var node: AccessibilityNodeInfo? = null
         if (root != null) for (t in CLOSE_ALL_TEXTS) { node = root.findAccessibilityNodeInfosByText(t).firstOrNull(); if (node != null) break }
         if (node != null) {
