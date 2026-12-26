@@ -100,7 +100,7 @@ object Prefs {
     // ---------- 운행 기록 ----------
     fun drivingSince(c: Context) = sp(c).getLong("since", 0L)
     fun drivingSource(c: Context) = sp(c).getString("since_src", "") ?: ""
-    fun startTrip(c: Context, source: String) = sp(c).edit().putLong("since", System.currentTimeMillis()).putString("since_src", source).apply()
+    fun startTrip(c: Context, source: String) = sp(c).edit().putLong("since", System.currentTimeMillis()).putLong("last_plugged", System.currentTimeMillis()).putString("since_src", source).apply()
 
     /** 정차 시작 시각 (운행 기록의 끝 시각으로 씀) */
     fun pausedAt(c: Context) = sp(c).getLong("paused_at", 0L)

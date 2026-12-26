@@ -28,6 +28,7 @@ sealed interface DriveState {
 /** 감지 결과에 따라 앱을 켜고 끄는 핵심 로직 */
 object Engine {
     private val h = Handler(Looper.getMainLooper())
+    private const val STALE_MS = 10 * 60_000L
     private var pendingClose: Runnable? = null
     private var pendingKill: Runnable? = null
 
@@ -67,7 +68,19 @@ object Engine {
             h.postDelayed(r, left)
             setKillAlarm(c, killAt)
             _state.value = DriveState.Parked(paused, killAt)
-        } else _state.value = DriveState.Driving(s, Prefs.drivingSource(c))
+        } else {
+            // 앱·폰이 오래 꺼져 있었으면(10분↑) 지난 운행은 마지막으로 충전을 확인한 때에 마감 → 며칠짜리 운행이 남지 않게
+            val src = Prefs.drivingSource(c)
+            val last = Prefs.lastPlugged(c)
+            if (src == "충전" && last >= s && System.currentTimeMillis() - last > STALE_MS) {
+                Prefs.setPausedAt(c, maxOf(last, s + 1))
+                Prefs.endTrip(c)
+                Prefs.log(c, "지난 운행을 마지막 확인 시각에 마감 (${(System.currentTimeMillis() - last) / 60_000}분 동안 꺼져 있었음)")
+                if (!(Prefs.useCharge(c) && isCharging(c))) return
+                Prefs.startTrip(c, src)
+            }
+            _state.value = DriveState.Driving(Prefs.drivingSince(c), src)
+        }
     }
 
     fun isCharging(c: Context): Boolean {
