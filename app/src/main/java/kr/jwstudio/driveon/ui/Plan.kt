@@ -206,7 +206,7 @@ private fun CmpRow(a: String, b: String, c: String, head: Boolean = false) {
 
 @Composable
 fun DebugTools() {
-    if (!BuildConfig.DEBUG) return
+    if (!BuildConfig.DEBUG || BuildConfig.OWNER) return
     val c = LocalContext.current
     val plan = rememberPlan()
     fun toast(s: String) = Toast.makeText(c, s, Toast.LENGTH_SHORT).show()

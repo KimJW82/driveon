@@ -112,3 +112,10 @@
 - 11-30 **앱 이름 변경: 「드라이브온」→「DriveSwitch」**(한때 주행스위치 검토, 수석님이 영문으로 확정; 한글 읽기 「드라이브스위치」 KIPRIS 0건)(동명 대리운전 앱 + 'Drive on' 09류 상표 출원 40-2025-0164646 때문, docs/name-check-2026-11-29.md). 홈 화면 이름 `app_name`=DriveSwitch, 스토어 제목 「DriveSwitch - 네비 자동실행·종료」, 설명에 「드라이브스위치」 병기(검색용), 워드마크 Drive(검정)+Switch(초록). 패키지명·코드 클래스명은 그대로. 변리사 09류 유사조사·출원 상담 권장(DriveSwitch·드라이브스위치, 주행노트와 함께).
 - 12-01 **D-U-N-S 발급: 697354200, Legal Business Name 「JW STUDIO」**(Case #35034075). 다른 곳 등록 시 번호·상호를 메일 표기 그대로. Apple 쪽 인식은 24~48시간 뒤. Play 조직 계정 가입 가능.
 - 남은 것: 홈택스 사업자등록증 PDF 저장, AdSense 한국 세금정보, Play Console 조직 계정, 출시 서명키·AAB.
+
+## 0.4.3 ~ 0.4.4 (2026-12-13 ~ 12-26) — 충전 신호 누락 보정 · 내 폰 전용 빌드
+- 0.4.3: 정차 후 재탑승 시 운행을 나눠 기록, 충전 방송 누락 시 배터리 변화·화면 켜짐·운행 중 30초마다 실제 상태 확인. **POCO 설치는 못 했음**(12-13 무선 디버깅 끊김, 시험용 「충전 중」 강제값이 남았을 수 있어 재시작 요청함 → 연결되면 `dumpsys battery`에 UPDATES STOPPED 있는지 확인 후 `dumpsys battery reset`).
+- 0.4.4: 앱이 죽은 사이 충전기를 빼면 계속 '운행 중'으로 남던 버그 수정(DriveService.onCreate). 놓친 해제의 운행 끝 시각은 마지막으로 충전을 확인한 시각(`last_plugged`)으로 기록. 에뮬레이터(API 36)에서 0.4.3 재현 → 0.4.4 해결 확인.
+- **owner 빌드 = 수석님 POCO·LG 전용**: `./gradlew.bat assembleOwner` → `app/build/outputs/apk/owner/app-owner.apk`. BuildConfig.OWNER=true → 결제·광고 없이 항상 평생 이용, 시험판 도구 숨김. ID는 옛 `com.jw.driveon`(두 폰에 깔린 앱 위에 설정 유지한 채 `install -r`), 서명은 이 PC debug 키. 스토어(release)·debug는 OWNER=false. 스토어에 올리지 말 것.
+- 설치 뒤 접근성이 꺼질 수 있음 → 폰에서 다시 켜야 함.
+- 12-26 현재: `out/driveon-0.4.4-owner.apk` 준비됨, POCO·LG가 PC에서 안 보여 설치·실제 기록 확인은 대기.

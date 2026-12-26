@@ -106,6 +106,10 @@ object Prefs {
     fun pausedAt(c: Context) = sp(c).getLong("paused_at", 0L)
     fun setPausedAt(c: Context, v: Long) = sp(c).edit().putLong("paused_at", v).apply()
 
+    /** 운행 중 마지막으로 '충전 중'을 확인한 시각 (해제 신호를 놓쳤을 때 운행 끝 시각으로 씀) */
+    fun lastPlugged(c: Context) = sp(c).getLong("last_plugged", 0L)
+    fun setLastPlugged(c: Context, v: Long) = sp(c).edit().putLong("last_plugged", v).apply()
+
     fun endTrip(c: Context) {
         val s = drivingSince(c)
         if (s <= 0) return

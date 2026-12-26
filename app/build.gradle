@@ -9,12 +9,14 @@ android {
         applicationId 'kr.jwstudio.driveon'
         minSdk 24
         targetSdk 36
-        versionCode 7
-        versionName '0.4.3'
+        versionCode 8
+        versionName '0.4.4'
         // 원격 설정 (긴급 끄기 스위치). 출시 전 실제 주소로 바꿀 것
         buildConfigField 'String', 'CONFIG_URL', '"https://raw.githubusercontent.com/KimJW82/driveon-config/main/driveon.json"'
         // AdMob 실제 ID (수석님 계정, 앱 '드라이브온' 2026-11-15 생성) — 출시(release) 빌드에만 쓰임
         manifestPlaceholders = [admobAppId: 'ca-app-pub-2642063924524064~6514053328']
+        // 수석님 개인 폰 전용 빌드에서만 true (아래 owner). 스토어용은 항상 false
+        buildConfigField 'boolean', 'OWNER', 'false'
         buildConfigField 'String', 'AD_BANNER', '"ca-app-pub-2642063924524064/8019861639"'     // driveon_banner_idle
         buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-2642063924524064/2055933560"'   // driveon_reward_7days
     }
@@ -27,6 +29,15 @@ android {
             buildConfigField 'String', 'AD_BANNER', '"ca-app-pub-3940256099942544/9214589741"'
             buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-3940256099942544/5224354917"'
         }
+        // 수석님 개인 폰(POCO·LG) 전용: 결제·광고 없이 계속 사용. 스토어에 올리지 말 것
+        // 빌드: assembleOwner → 옛 ID com.jw.driveon 으로 나와 지금 깔린 앱 위에 설정 그대로 덮어 설치됨
+        owner {
+            initWith debug
+            matchingFallbacks = ['debug']
+            versionNameSuffix '-owner'
+            buildConfigField 'boolean', 'OWNER', 'true'
+            buildConfigField 'String', 'CONFIG_URL', '"https://raw.githubusercontent.com/KimJW82/driveon-config/main/driveon.json"'
+        }
     }
     buildFeatures { compose true; buildConfig true }
     compileOptions {
@@ -34,6 +45,10 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = '17' }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType('owner')) { it.applicationId.set('com.jw.driveon') }
 }
 
 dependencies {

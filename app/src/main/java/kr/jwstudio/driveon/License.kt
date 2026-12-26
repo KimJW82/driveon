@@ -35,7 +35,8 @@ object License {
         return t
     }
 
-    fun lifetime(c: Context) = sp(c).getBoolean("lifetime", false)
+    /** OWNER = 수석님 개인 폰 전용 빌드: 결제 없이 항상 평생 이용 */
+    fun lifetime(c: Context) = BuildConfig.OWNER || sp(c).getBoolean("lifetime", false)
     fun setLifetime(c: Context, v: Boolean) {
         if (lifetime(c) == v) return
         sp(c).edit().putBoolean("lifetime", v).apply()

@@ -51,8 +51,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         Engine.restore(this)
         License.trialStart(this)
-        Billing.init(this)
-        Ads.init(this)
+        if (!BuildConfig.OWNER) { Billing.init(this); Ads.init(this) }
         intent?.getStringExtra("screen")?.let { openScreen.value = it }
         setContent { DriveOnTheme { App() } }
     }

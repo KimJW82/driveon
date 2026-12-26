@@ -65,11 +65,12 @@ class DriveService : Service() {
         if (!Prefs.useCharge(c)) return
         val known = Engine.charging ?: return
         val real = Engine.isCharging(c)
+        if (real && known && Engine.state.value is DriveState.Driving) Prefs.setLastPlugged(c, System.currentTimeMillis())
         if (real == known) return
         // 삼성: 뺀 직후 잠깐 '충전 중'으로 남음 → 뺀 지 15초 안의 '충전 중'은 믿지 않음
         if (real && SystemClock.elapsedRealtime() - unpluggedAt < 15_000L) return
         Engine.charging = real
-        if (!real) unpluggedAt = SystemClock.elapsedRealtime()
+        if (!real) { unpluggedAt = SystemClock.elapsedRealtime(); Engine.missedOffAt = Prefs.lastPlugged(c) }
         Prefs.log(c, "충전 ${if (real) "연결" else "해제"} 신호를 놓쳐 다시 확인함")
         Engine.onTrigger(c, "충전", real)
         Notifs.refreshRunning(c)
@@ -104,6 +105,13 @@ class DriveService : Service() {
         Engine.charging = Engine.isCharging(this)
         Prefs.log(this, "감시 시작 (충전 중: ${if (Engine.charging == true) "예" else "아니오"})")
         h.postDelayed(tick, 30_000L)
+        // 앱이 꺼져 있던 사이 충전기를 뺐으면 해제 신호가 다시 오지 않는다 → 여기서 정차 처리 (안 하면 계속 '운행 중')
+        val s = Engine.state.value
+        if (Engine.charging == false && Prefs.useCharge(this) && s is DriveState.Driving && s.source == "충전") {
+            Prefs.log(this, "앱이 꺼져 있던 사이 충전이 해제됨")
+            Engine.missedOffAt = Prefs.lastPlugged(this)
+            Engine.onTrigger(this, "충전", false)
+        }
         if (Perms.missingRequired(this).isNotEmpty()) Notifs.showProblem(this) else Notifs.clearProblem(this)
     }
 

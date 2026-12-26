@@ -40,6 +40,9 @@ object Engine {
     /** 이벤트로 기억하는 충전 상태 (삼성은 해제 직후 배터리 정보가 잠깐 '충전 중'으로 남음) */
     var charging: Boolean? = null
 
+    /** 해제 신호를 놓쳤을 때: 마지막으로 충전 중이던 시각 (0이면 신호를 제때 받음) */
+    var missedOffAt = 0L
+
     val KNOWN_NAVS = linkedMapOf(
         "com.nhn.android.nmap" to "네이버 지도",
         "com.skt.tmap.ku" to "TMAP",
@@ -85,6 +88,7 @@ object Engine {
             when (val s = _state.value) {
                 is DriveState.Closing -> {
                     cancelClose(c)
+                    missedOffAt = 0L
                     Prefs.log(c, "→ 다시 연결돼 그대로 유지")
                     _state.value = DriveState.Driving(Prefs.drivingSince(c), Prefs.drivingSource(c))
                 }
@@ -141,7 +145,9 @@ object Engine {
      */
     private fun park(c: Context) {
         cancelClose(c)
-        Prefs.setPausedAt(c, System.currentTimeMillis())
+        // 신호를 놓쳤으면 늦게 알아챈 시간까지 운행으로 치지 않는다
+        Prefs.setPausedAt(c, missedOffAt.takeIf { it > Prefs.drivingSince(c) } ?: System.currentTimeMillis())
+        missedOffAt = 0L
         captureParking(c)
         val min = Prefs.resumeMin(c)
         if (min <= 0) { closeApps(c); finishTrip(c); return }
