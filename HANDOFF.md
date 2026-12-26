@@ -123,3 +123,14 @@
 - **POCO 점검(12-26, 무선 디버깅)**: 0.4.2였음. 체험이 12-13 21:21에 끝나 이후 충전 감지는 정상인데 네비 실행만 막힘. 접근성 꺼짐 → 네비 끄기 실패. 12/13 15:35~12/19 12:55 운행(5.9일)은 잘못된 기록(12-13 시험 때 남은 가짜 「충전 중」 + 재부팅 뒤 이어짐). 밤새 걸친 운행 3건(11/21, 12/04, 12/05)은 로그가 지워져 원인 미확인(집 충전 또는 해제 누락). 폰 기록 백업 out/poco-backup-1226.
 - POCO에 0.4.5-owner 설치 완료(설정·기록 유지), 충전 시뮬레이션으로 잠금 상태에서 네이버 지도 실행 확인. 접근성은 수석님이 켜야 함. LG는 PC USB에 안 잡혀 미설치.
 - 충전 시뮬레이션은 폰 안에서 `nohup sh -c '...; dumpsys battery reset' &`로 돌릴 것(무선이 끊겨도 원상 복구).
+
+## 0.4.6 ~ 0.4.8 (2026-12-26) — 끄기 수정 · 충전 중 부팅
+- POCO 끄기 실패 원인: HyperOS 최근 앱 카드 이름이 「앱 이름,잠금 해제됨」(쉼표) → findCard에 추가. 위로 밀어 안 없어지면 옆으로(세로 배열). 민 뒤 카드가 정말 없어졌는지 확인하고 '닫음' 기록.
+- LG X4(안드로이드 9): 카드 제목(id title) 옆 ✕(id dismiss_task)를 누르는 방식(findDismissButton). 실기기에서 지도+Car Scanner만 닫힘 확인.
+- 샤오미·안드로이드 9 이하는 카드 찾을 때 옆으로 밀지 않음(다른 앱이 닫힐 위험) → ACTION_SCROLL_FORWARD만.
+- 끌 때 폰이 잠겨 있으면 `pending_close` 저장 → 잠금 풀 때(USER_PRESENT) 끔. 다시 타면 취소.
+- 충전 중에 폰이 켜지면 연결 방송이 안 옴(LG가 매일 이 경우) → 부팅 10분 안에 한 번 '충전 연결'로 처리(접근성 연결 또는 BOOT_COMPLETED 중 빠른 쪽). 에뮬레이터 재부팅으로 확인.
+- 설치: POCO·LG 모두 0.4.8-owner. LG는 옛 0.4.0에서 올라와 접근성 구성요소 이름이 바뀌어 adb로 다시 켬(LG는 `settings put secure` 가능). LG는 광고 연장이 12/16에 끝나 있었음. 백업 out/lg-backup-1226.
+- 끄기 시험은 `run-as com.jw.driveon am broadcast --user 0 -n com.jw.driveon/kr.jwstudio.driveon.ActionReceiver -a kr.jwstudio.driveon.CLOSE` (debuggable 빌드에서 adb로 바로 가능).
+- 미확인: POCO 카드 닫기 실제 동작(잠금 해제 대기), 갤럭시에서 바뀐 끄기 코드. 픽셀 에뮬레이터는 카드가 안 밀려 백그라운드 종료로 대신함.
+- adb가 LG를 못 잡을 때: 듣는 포트 없는 adb.exe가 남아 USB를 붙잡고 있는지 확인(ADB_TRACE=usb에서 Error 5).

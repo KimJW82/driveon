@@ -2,6 +2,7 @@ package kr.jwstudio.driveon
 
 import android.app.ActivityManager
 import android.app.AlarmManager
+import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.os.PowerManager
 import android.content.Context
@@ -295,6 +296,7 @@ object Engine {
             Notifs.showProblem(c)
         }
         Prefs.setLaunched(c, list)
+        Prefs.setPendingClose(c, false)
         val nav = Prefs.navPkg(c)
         val dest = if (License.pro(c)) Routes.destinationNow(c) else null
         list.forEachIndexed { i, pkg ->
@@ -359,6 +361,12 @@ object Engine {
         if (acc == null && Prefs.closeMode(c) == 0 && pkgs.isNotEmpty())
             Health.closeFailed(c, pkgs.map { appLabel(c, it) }, "접근성 허용 꺼짐")
         if (acc != null && !cardsOff) {
+            // 잠금 화면에서는 최근 앱 화면을 열 수 없다 → 잠금을 풀 때 끔
+            if (c.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true) {
+                Prefs.setPendingClose(c, true)
+                Prefs.log(c, "→ 폰이 잠겨 있어 잠금을 풀 때 끔")
+                return
+            }
             val after = { if (lock && Prefs.screenOff(c) && License.pro(c)) acc.lockScreen() }
             if (Prefs.closeMode(c) == 1) acc.clearAll(after)
             else acc.closeTasks(pkgs.map { it to appLabel(c, it) }, after)
@@ -368,6 +376,14 @@ object Engine {
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try { c.startActivity(home) } catch (_: Exception) {}
         h.postDelayed({ pkgs.forEach { killBg(c, it) } }, 1500)
+    }
+
+    /** 잠금을 풀었을 때: 미뤄 둔 끄기 처리 (그 사이 다시 탔으면 취소됨) */
+    fun flushPendingClose(c: Context) {
+        if (!Prefs.pendingClose(c)) return
+        Prefs.setPendingClose(c, false)
+        if (_state.value != DriveState.Idle) return
+        h.postDelayed({ if (_state.value == DriveState.Idle) closeApps(c, lock = false) }, 700)
     }
 
     fun killBg(c: Context, pkg: String) {

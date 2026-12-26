@@ -97,6 +97,10 @@ object Prefs {
     fun launched(c: Context): List<String> = sp(c).getString("launched", "")!!.split(',').filter { it.isNotBlank() }
     fun setLaunched(c: Context, v: List<String>) = sp(c).edit().putString("launched", v.joinToString(",")).apply()
 
+    /** 잠금 화면이라 못 끈 앱이 있음 → 잠금을 풀 때 끔 */
+    fun pendingClose(c: Context) = sp(c).getBoolean("pending_close", false)
+    fun setPendingClose(c: Context, v: Boolean) = sp(c).edit().putBoolean("pending_close", v).apply()
+
     // ---------- 운행 기록 ----------
     fun drivingSince(c: Context) = sp(c).getLong("since", 0L)
     fun drivingSource(c: Context) = sp(c).getString("since_src", "") ?: ""

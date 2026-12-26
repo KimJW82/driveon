@@ -19,8 +19,14 @@ class DriveService : Service() {
     companion object {
         @Volatile var running = false
 
-        fun start(c: Context) {
-            val i = Intent(c, DriveService::class.java)
+        /** 폰이 켜진 직후 한 번만 처리 */
+        private var bootHandled = false
+
+        /** 폰이 켜진 지 10분 안이면 true (느린 폰은 부팅 알림이 3분 넘게 늦게 옴) */
+        fun justBooted() = SystemClock.elapsedRealtime() < 10 * 60_000L
+
+        fun start(c: Context, boot: Boolean = false) {
+            val i = Intent(c, DriveService::class.java).putExtra("boot", boot)
             try {
                 if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i) else c.startService(i)
             } catch (e: Exception) {
@@ -36,7 +42,11 @@ class DriveService : Service() {
             when (i.action) {
                 Intent.ACTION_POWER_CONNECTED -> { Engine.charging = true; if (Prefs.useCharge(c)) Engine.onTrigger(c, "충전", true) }
                 Intent.ACTION_POWER_DISCONNECTED -> { Engine.charging = false; unpluggedAt = SystemClock.elapsedRealtime(); if (Prefs.useCharge(c)) Engine.onTrigger(c, "충전", false) }
-                Intent.ACTION_BATTERY_CHANGED, Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> { reconcile(c); return }
+                Intent.ACTION_BATTERY_CHANGED, Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                    reconcile(c)
+                    if (i.action == Intent.ACTION_USER_PRESENT) Engine.flushPendingClose(c)
+                    return
+                }
                 BluetoothDevice.ACTION_ACL_CONNECTED, BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
                     val on = i.action == BluetoothDevice.ACTION_ACL_CONNECTED
                     val dev: BluetoothDevice? = if (Build.VERSION.SDK_INT >= 33)
@@ -116,6 +126,14 @@ class DriveService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // 차에서 충전기를 꽂은 채 폰이 켜지면 '충전 연결' 신호가 따로 오지 않는다 → 지금 꽂은 것으로 처리
+        if (intent?.getBooleanExtra("boot", false) == true && !bootHandled) {
+            bootHandled = true
+            if (Prefs.useCharge(this) && Engine.charging == true && Engine.state.value == DriveState.Idle) {
+                Prefs.log(this, "충전 중에 폰이 켜짐")
+                Engine.onTrigger(this, "충전", true)
+            }
+        }
         Notifs.refreshRunning(this)
         return START_STICKY
     }

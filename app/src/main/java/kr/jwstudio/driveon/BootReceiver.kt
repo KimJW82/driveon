@@ -8,6 +8,6 @@ import android.content.Intent
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         Prefs.log(c, if (i.action == Intent.ACTION_BOOT_COMPLETED) "폰 부팅 감지" else "앱 업데이트 감지")
-        if (Prefs.enabled(c)) DriveService.start(c)
+        if (Prefs.enabled(c)) DriveService.start(c, boot = i.action == Intent.ACTION_BOOT_COMPLETED && DriveService.justBooted())
     }
 }
